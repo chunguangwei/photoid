@@ -24,3 +24,7 @@
 ## 待完成
 
 Xcode UI 前台操作、原生相册滑动多选、文件目录授权、最终截图/连续视频、VoiceOver、系统最大辅助字号和 iPad 兼容模式仍需单独记录结果。当前不据此宣称 4.3 风险已消除，也尚未上传或重新送审。
+
+## Xcode UI 测试连接状态
+
+独立 XCTest UI 测试器构建、签名、安装和启动成功，但设备返回 `com.apple.dt.XCTest.XCTFuture Code=1000: Timed out while enabling automation mode.`，测试方法尚未执行。不能视为 UI 流程失败或通过。已请用户确认「设置 → 开发者 → 启用 UI 自动化」，并保持设备解锁亮屏，之后重试。QA 工作区保留以便继续；未修改正式应用容器。
