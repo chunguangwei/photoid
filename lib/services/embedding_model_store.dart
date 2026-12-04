@@ -105,14 +105,14 @@ class EmbeddingModelStore {
         '4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4'),
   ];
 
-  /// 源站模板：`{path}` 占位符替换为清单名。顺序即优先级（国内镜像优先，
-  /// 沿用 UpdateService 的镜像回退语义）。ModelScope 于 2026-11-10 实测
-  /// `resolve/master/<path>` 返回 200 且 X-Linked-Etag 与 SHA-256 一致，
-  /// 纳入候选；其用 master 分支名（非 main）。
+  /// 源站模板：`{path}` 替换为清单名。ModelScope 优先，Hugging Face
+  /// 镜像及源站备用；逐文件校验与断点续传不变。2026-12-04 真机实测
+  /// ModelScope 可接续已有断点，当前网络下明显快于首选镜像。
+  /// ModelScope 使用 master 分支；完整文件仍必须匹配固定 SHA-256。
   static const List<String> defaultSources = [
+    'https://modelscope.cn/models/onnx-community/embeddinggemma-2-ONNX/resolve/master/{path}',
     'https://hf-mirror.com/onnx-community/embeddinggemma-2-ONNX/resolve/main/{path}',
     'https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/resolve/main/{path}',
-    'https://modelscope.cn/models/onnx-community/embeddinggemma-2-ONNX/resolve/master/{path}',
   ];
 
   final Directory _root;

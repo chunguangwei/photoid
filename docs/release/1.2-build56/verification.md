@@ -70,3 +70,5 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
 新增通过生产 SpecLibrary 加载全部 33 项的来源采用、规格原样保存及重新读取测试，先观察到 `Invalid output requirements` 失败；将存储层最大值对齐内置规格的 10 MB 后通过。另验证超过 10 MB 的规格仍被拒绝且不产生记录。最小文件大小、像素、比例、原图 30 MB 与解码资源限制不变。完整 264 项通过，相关文件分析无问题。
 
 修复后真机按同一路径实际采用 PhotoKit 样本、进入编辑、MODNet 抠图、生成蓝底一寸照、显示文件检测通过并存入制作记录。拉回 QA 文件确认 JPEG 为 295×413、74286 字节，记录为 ready，maxFileKb 仍为 10240。还需重新归档包含此修复的最终 IPA；状态栏修复前及仅含状态栏修复的包都不应继续送审。
+
+模型下载线路经过真机实测后调整为 ModelScope 优先，HF 镜像与源站备用；原有 SHA-256 与断点逻辑不变。配置调整后完整 264 项再次通过。实际暂停、续传、完成和清理证据见[真机验收](device-verification.md)。
