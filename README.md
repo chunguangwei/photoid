@@ -1,6 +1,6 @@
 # 智能证件照 PhotoID
 
-> **当前开发版 1.2.0（51）**：按用户反馈简化为“选尺寸 → 选一批照片 → 点一张开始制作”，移除面向用户的示例入口。常用 33 个规格和自定义输入直接可用，主流程不再要求建任务；原有记录和高级工具保留。见 [简版交互说明](docs/release/next-photo-finder/ux-1.2.0-build51.md)。build50 材料为历史，不能作为本版最终上架素材。
+> **Android 1.2.1（4057）发布准备**：修复常用规格进入制作失败，优化大字体布局、状态栏与可选模型下载恢复。常用规格、人工选图、拍照与原有冷启动动画保留。[版本与验收记录](docs/release/1.2.1-build4057/README.md)。iOS App Store 当前仍为原 1.2.0（55）被拒记录；iPhone 已安装修复构建 1.2.0（56），尚未重新送审。
 
 **English** | [中文](#中文)
 
@@ -10,9 +10,9 @@ PhotoID prepares portrait files on your device: find candidates against task req
 
 ### Features
 
-The next development update adds a [task-aware local photo finder](docs/photo-finder.md): choose a folder or multiple files, review real on-device face detections and estimated crop pixels for your saved requirements, then explicitly adopt a photo. **Manual Files, Photos and camera selection remain available.** [Current implementation and release preparation](docs/release/next-photo-finder/README.md). The candidate is 1.2.0 (50), with a brief skippable brand intro restored; it is not yet published or submitted to the App Store.
+The [local photo finder](docs/photo-finder.md) supports common or custom sizes, batches of library photos and local folders, face/crop-resolution references, and optional on-device semantic ranking. **Manual Files, Photos and camera selection remain available.** The original skippable brand intro is preserved.
 
-The 1.1 development update adds [application tasks and file delivery](docs/release/1.1-build49/README.md): read-only checks for existing files, saved requirements and references, up to five outputs from one source photo, and ZIP export with a readable checklist. All existing photo tools remain available. The public Android release link is v1.1.0; the new 1.2.0 candidate remains unpublished.
+Android 1.2.1 (4057) is being prepared with the latest fixes; see [release verification](docs/release/1.2.1-build4057/README.md). The [application tasks and file delivery](docs/release/1.1-build49/README.md) workflow remains available: saved requirements, read-only file checks, multiple outputs and ZIP delivery. iOS App Store approval is still pending resolution of the existing 4.3 rejection; the current iPhone build is 1.2.0 (56).
 
 
 Version 1.0.0 adds a custom-requirements workspace, accessible glass navigation, original JPEG + JSON file checks export, and reliability fixes. [Download Android](https://github.com/chunguangwei/photoid/releases/latest) · [Review and release preparation](docs/release/1.0-build48/README.md).
@@ -96,9 +96,9 @@ PhotoID 是一款**纯端侧**的 AI 证件照制作应用。支持拍摄或从�
 
 ### 功能特性
 
-下一次开发更新增加[按尺寸本机找照片](docs/photo-finder.md)：选择常用或自定义尺寸，从相册批量照片或文件夹中查看候选，点一张直接制作。**保留人工“文件”、图库和拍照入口。** [发布与截图准备](docs/release/next-photo-finder/README.md)，候选版本为 1.2.0（51），沿用原有冷启动加载效果，尚未正式发布或提交此功能的 App Store 新包。
+[按尺寸本机找照片](docs/photo-finder.md)支持常用或自定义尺寸、相册批量照片和文件夹导入，提供人脸及裁切分辨率参考，以及可选的端侧语义排序。**保留人工“文件”、图库和拍照入口，以及原有冷启动动画。**
 
-1.1 开发更新新增[报名任务与文件交付](docs/release/1.1-build49/README.md)：已有文件只读检查、要求与来源记录、共用原图分别制作最多五份成片，以及附可读清单的 ZIP 导出。所有原有工具保留。下方公开 Android 下载指向已发布的 v1.1.0，新功能以本次构建与验证记录为准。
+Android 1.2.1（4057）正在准备发布，修复与验证结果见[版本记录](docs/release/1.2.1-build4057/README.md)。原有[报名任务与文件交付](docs/release/1.1-build49/README.md)保留：已有文件检查、规格记录、多份成片和 ZIP 导出。iOS 原 1.2.0（55）的 4.3 拒绝仍待解决，iPhone 已安装 1.2.0（56），尚未重新送审。
 
 
 v1.0.0 新增自定义规格工作台、玻璃导航、JPEG + JSON 文件交付及稳定性修复。[下载 Android](https://github.com/chunguangwei/photoid/releases/latest) · [送审与发布准备](docs/release/1.0-build48/README.md)。
