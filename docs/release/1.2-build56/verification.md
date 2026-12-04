@@ -4,7 +4,7 @@
 
 | 检查 | 结果 |
 |---|---|
-| `flutter test --no-pub --no-version-check --reporter expanded` | 260 项全部通过，0 失败 |
+| `flutter test --no-pub --no-version-check --reporter expanded` | 262 项全部通过，0 失败（状态栏真机发现后新增 2 项） |
 | `dart analyze lib` | No issues found |
 | `dart analyze test` | No issues found |
 | `dart analyze integration_test` | No issues found |
@@ -56,3 +56,9 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
 官方 podspec 的源为 `https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.30.0.zip`。检查其 DNS CDN 别名 `onnxruntimepackages.azureedge.net` 对应路径返回 404；GitHub 发布元数据访问亦未取得可验证的替代归档。未使用 `curl -k`、跳过 TLS、替换未知二进制或擅自改变依赖版本。
 
 以上为最初构建尝试的阻塞记录。随后已用经清单校验的原 1.30.0 本地 SDK 恢复构建，并修复 Release 全局 FFI 符号被裁剪的问题。最终 IPA 的签名、分发 profile 和 `OrtGetApiBase` 导出均已核对；另增加 5 项构建缓存测试，通过 260 项 Flutter 回归。详情与最终 SHA-256 见[构建恢复记录](native-build-recovery.md)。正式 iPhone 已原位更新 build56，独立 QA 原生和模型测试结果见[真机验收](device-verification.md)。尚未上传或送审，其余设备验收继续进行。
+
+## 冷启动后状态栏（真机发现）
+
+2026-12-04 启用设备 UI 自动化后，独立 XCTest 已实际启动并截图。在浅色首页发现状态栏继续沿用启动页白色文字；进入带 AppBar 的页面才恢复深色。给 HomePage 增加随明暗主题变化的系统栏样式，启动页内部原有样式及 5 秒动画不变。
+
+先在真实 SystemChrome 样式回归中观察到浅色分支失败（预期 `Brightness.light`，实际 `Brightness.dark`），修复后明暗两项通过，完整测试数升为 262，变更文件分析无问题。依据 apple-design `references/hig/status-bars.md` 的 Best practices，状态栏必须保持可读。还需补最终真机截图，并重新归档包含该修复的正式 IPA；之前记录的 IPA 哈希对应本次状态栏修复前候选。
