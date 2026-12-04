@@ -1,6 +1,6 @@
 # PhotoID 开发文档（Development Guide）
 
-> **当前开发版 1.2.0（51）**：按用户反馈简化为“选尺寸 → 选一批照片 → 点一张开始制作”，移除面向用户的示例入口。常用 33 个规格和自定义输入直接可用，主流程不再要求建任务；原有记录和高级工具保留。见 [简版交互说明](release/next-photo-finder/ux-1.2.0-build51.md)。build50 材料为历史，不能作为本版最终上架素材。
+> **当前发布准备：Android 1.2.1（4057）**，见[验收记录](release/1.2.1-build4057/README.md)。iOS 原 1.2.0（55）被拒记录未重新送审；修复 build56 已上传并补齐正式素材，等待关联与提交。
 
 面向贡献者与维护者的架构与流程说明。用户-facing 介绍见 [README](../README.md)。
 English readers: the codebase comments and ARB sources are authoritative; this
@@ -772,3 +772,11 @@ Android 端应用内自升级完全依赖 GitHub Release。⚠️ **铁律：`pu
 ### 集成测试后的发行构建
 
 Flutter 3.47 的 `--no-pub` 也会跳过原生插件注册文件重生成。集成测试后直接用该选项打 release 可能残留 IntegrationTestPlugin，导致 Android release 编译失败。发行命令使用普通 `flutter build apk --release` / `flutter build ipa --release ...`，让工具按 release 模式重新生成注册文件；不要手工修改生成文件或 SDK。测试与发行构建按顺序执行，避免同一工作树中的 Flutter 命令竞争生成状态。确保有足够临时空间，Xcode 归档会在 DerivedData 另建中间产物。
+
+### Android 发布架构与 CPU 兼容性检查
+
+仅发布 ARM32/64。第三方 ONNX JNI 库缺少 x86_64，不能只依赖 Flutter 默认 ABI 声明。当前 Gradle 清除默认 ABI 集合并指定 ARM32/64。发行命令 `flutter build apk --release --target-platform android-arm,android-arm64`；随后运行 `python3 scripts/verify_android_abis.py build/app/outputs/flutter-apk/app-release.apk`、apksigner 和版本校验。检查所有 JNI 目录，而非只检查 Flutter 库，以免第三方 x86 库令系统错误选择架构。
+
+Android 的 OrtSessionOptions 默认设置官方 `mlas.disable_kleidiai=1`，避免 SME 指令支持判断与实际环境不一致时触发 SIGILL。iOS 不应用此配置。原生启动回归脚本 `integration_test/android_runtime_startup_test.dart` 在修复前复现退出，修复后验证预热与重复分割。实际分割、交付和语义向量对照也需随发布核验。
+
+1.2.1 内部版本码为4057，后续递增，不能回到58。GitHub只提供一个完整 ARM APK 给应用内升级器；标签 v1.2.1 与显示版本1.2.1一致。

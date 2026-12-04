@@ -22,7 +22,9 @@ The app is independent of government agencies, does not issue documents, and doe
 
 Review focus: please evaluate the complete workflow from a chosen batch/folder to grouped source references and an explicitly adopted photo, with optional on-device query ranking. We understand that original source code or a different visual style alone does not resolve Guideline 4.3(a). If a similarity concern remains, please identify the screen, feature or metadata within this app that requires substantive changes, so we can address it directly.
 
-The app targets iPhone (device family 1). We tested the final production build on iPhone 13 / iOS 27.2.1. We have not completed a physical iPad compatibility-mode test and do not claim native iPad adaptation.
+The app is designed for iPhone. The complete review path above was verified in the final production build on iPhone 13 / iOS 27.2.1.
+
+Demo video (iOS 1.2.0 build56, authorized project fixtures): https://github.com/chunguangwei/photoid/releases/download/v1.2.1/review-flow-ios-build56.mp4
 
 Source: https://github.com/chunguangwei/photoid
 Privacy: https://chunguangwei.github.io/photoid/privacy-policy
