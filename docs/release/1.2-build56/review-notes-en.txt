@@ -10,6 +10,7 @@ Suggested review path:
 5. Choose Prepare with this photo to continue through the existing crop, background and JPEG file-size workflow. Preparation history and existing-file checks are also available.
 
 Changes in build 56:
+- Fixed adopting a source photo with common built-in sizes. Their existing file-size requirements are preserved when saving and reopening preparation records.
 - Respects system text enlargement; primary Home tools adapt to a single column on narrow screens with larger text.
 - The model page distinguishes loading, storage-access failure and ready states, and provides recovery after access/download/deletion failures.
 - Uses decimal MB consistently. Removed a Wi-Fi-only switch that did not enforce a network restriction; the page now gives accurate connection guidance.

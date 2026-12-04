@@ -4,7 +4,7 @@
 
 | 检查 | 结果 |
 |---|---|
-| `flutter test --no-pub --no-version-check --reporter expanded` | 262 项全部通过，0 失败（状态栏真机发现后新增 2 项） |
+| `flutter test --no-pub --no-version-check --reporter expanded` | 264 项全部通过，0 失败（新增状态栏及内置规格回归） |
 | `dart analyze lib` | No issues found |
 | `dart analyze test` | No issues found |
 | `dart analyze integration_test` | No issues found |
@@ -62,3 +62,11 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
 2026-12-04 启用设备 UI 自动化后，独立 XCTest 已实际启动并截图。在浅色首页发现状态栏继续沿用启动页白色文字；进入带 AppBar 的页面才恢复深色。给 HomePage 增加随明暗主题变化的系统栏样式，启动页内部原有样式及 5 秒动画不变。
 
 先在真实 SystemChrome 样式回归中观察到浅色分支失败（预期 `Brightness.light`，实际 `Brightness.dark`），修复后明暗两项通过，完整测试数升为 262，变更文件分析无问题。依据 apple-design `references/hig/status-bars.md` 的 Best practices，状态栏必须保持可读。还需补最终真机截图，并重新归档包含该修复的正式 IPA；之前记录的 IPA 哈希对应本次状态栏修复前候选。
+
+## 内置规格采用失败（真机发现）
+
+真机从相册导入、筛选后，选择“一寸”并点击“用这张制作”，原先错误地提示原文件改变，无法进入编辑。发现内置规格中 29/33 项采用最大 10240 KB，而 ApplicationTaskStore 校验误限最大 2048 KB；创建制作记录时拒绝所选规格。
+
+新增通过生产 SpecLibrary 加载全部 33 项的来源采用、规格原样保存及重新读取测试，先观察到 `Invalid output requirements` 失败；将存储层最大值对齐内置规格的 10 MB 后通过。另验证超过 10 MB 的规格仍被拒绝且不产生记录。最小文件大小、像素、比例、原图 30 MB 与解码资源限制不变。完整 264 项通过，相关文件分析无问题。
+
+修复后真机按同一路径实际采用 PhotoKit 样本、进入编辑、MODNet 抠图、生成蓝底一寸照、显示文件检测通过并存入制作记录。拉回 QA 文件确认 JPEG 为 295×413、74286 字节，记录为 ready，maxFileKb 仍为 10240。还需重新归档包含此修复的最终 IPA；状态栏修复前及仅含状态栏修复的包都不应继续送审。
