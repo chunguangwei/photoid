@@ -72,3 +72,9 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
 修复后真机按同一路径实际采用 PhotoKit 样本、进入编辑、MODNet 抠图、生成蓝底一寸照、显示文件检测通过并存入制作记录。拉回 QA 文件确认 JPEG 为 295×413、74286 字节，记录为 ready，maxFileKb 仍为 10240。还需重新归档包含此修复的最终 IPA；状态栏修复前及仅含状态栏修复的包都不应继续送审。
 
 模型下载线路经过真机实测后调整为 ModelScope 优先，HF 镜像与源站备用；原有 SHA-256 与断点逻辑不变。配置调整后完整 264 项再次通过。实际暂停、续传、完成和清理证据见[真机验收](device-verification.md)。
+
+## 最终归档核验（源码 d1b2a7b）
+
+1.2.0（56）App Store IPA：77,664,466 字节，SHA-256 `8ad43241dddc65949de500c0fc9ded0cd720e7134819d50e1c968742f46f8b65`。codesign strict/deep、正式分发 profile、Bundle ID、版本、ONNX 动态导出均通过；未包含 XCTest、QA 相册助手和错误记录标识。最低 iOS 17.0、设备族 `[1]`。此前 `974784...` 等包是历史候选，已归档到 diagnostics，不应上传。
+
+最后一次原生 XCTest 会话 `final-evidence.xcresult` 正常结束，1 项控制用例、0 失败；流程结果另由实际页面及保存文件核对，而非把控制器结束等同功能断言。264 项 Dart 回归通过，独立代码复核的 24 项相关测试通过。相册样本删除后可见数为 0。整理后的英文录屏是连续原生画面，仅裁头尾，未拼接或重排结果。正式 App Store 截图及 iPad 真机验收仍未完成。
