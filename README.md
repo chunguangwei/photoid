@@ -67,7 +67,7 @@ See [docs/development.md](docs/development.md) for architecture, build, test and
 
 ### Platform Support
 
-- Android 8.0 (API 26)+
+- Android 8.0 (API 26)+ on ARM32 / ARM64
 - iOS 15.5+
 
 ### Release Signing

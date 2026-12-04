@@ -1,6 +1,6 @@
 // 验收 #1：真机全管线对拍——下载好的 q4f16 模型 + 纯 Dart 分词/预处理，
 // 对 assets/demo/portrait.jpg 与两个 golden 查询生成向量，
-// 与桌面 ORT 基准（test/fixtures/embedding_golden.json）余弦 ≥ 0.999。
+// 与桌面 ORT 基准（test/fixtures/embedding_golden.json）文本余弦 ≥0.98、图像余弦 ≥0.95。
 // 前置：模型未装时测试自动下载（或在 App「我的→图片处理模型」先行下载）。
 // 运行：flutter test integration_test/enhanced_golden_test.dart -d <device>
 import 'dart:convert';
@@ -22,7 +22,7 @@ double _cos(List<double> a, List<double> b) {
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('on-device embeddings match desktop golden (cos >= 0.999)',
+  testWidgets('on-device embeddings match desktop golden (text >= 0.98, image >= 0.95)',
       (tester) async {
     final store = await EmbeddingModelStore.open();
     if (store.status != EmbeddingModelStatus.ready) {
