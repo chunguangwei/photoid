@@ -277,6 +277,7 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<SpecBackground>(
+                isExpanded: true,
                 initialValue: _bg,
                 decoration: InputDecoration(
                   labelText: l.specBgColor,

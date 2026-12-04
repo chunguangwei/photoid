@@ -5,11 +5,13 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:photoid/services/application_task_store.dart';
+import 'package:photoid/services/spec_library.dart';
 import 'package:photoid/models/photo_spec.dart';
 import 'package:photoid/models/application_task.dart';
 import 'photo_file_inspection_test.dart' show requirement;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
   late ApplicationTaskStore store;
   setUp(() async {
@@ -21,6 +23,29 @@ void main() {
   });
   Uint8List jpeg() =>
       Uint8List.fromList(img.encodeJpg(img.Image(width: 100, height: 140)));
+  test('every bundled size can create and reopen a source-backed record',
+      () async {
+    final specs = await SpecLibrary.load();
+    expect(specs.length, greaterThanOrEqualTo(30));
+    for (final spec in specs) {
+      final task = await store.createFromSelection(
+          name: spec.name, source: jpeg(), spec: spec);
+      final restored = await store.get(task.id);
+      expect(restored.hasSource, isTrue, reason: spec.id);
+      expect(restored.outputs.single.spec.toJson(), spec.toJson(),
+          reason: 'Preserve the exact chosen requirements for ${spec.id}');
+    }
+  });
+  test('source selection rejects file-size limits beyond the supported presets',
+      () async {
+    await expectLater(
+        store.createFromSelection(
+            name: 'Too large',
+            source: jpeg(),
+            spec: requirement().copyWith(maxFileKb: 10 * 1024 + 1)),
+        throwsArgumentError);
+    expect(await store.list(), isEmpty);
+  });
   test('finder cannot adopt after source or requirements changed', () async {
     final t = await store.create(name: 'Finder');
     final snapshot = await store.addOutput(t.id, requirement(), 'one');

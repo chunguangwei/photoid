@@ -1,0 +1,20 @@
+Draft copy for the existing PhotoID Studio app record. Not uploaded.
+
+Promotional text:
+Choose a size, select a batch or folder, and compare photos on your device. Optional Enhanced search ranks the batch by your description after a model download.
+
+Description:
+Find a starting photo in a batch, then prepare the file you need.
+
+Choose a common photo size or set your own requirements. Select photos from your library or a local folder, inspect face and crop-resolution references, and choose a source to edit. You can also select a photo manually or use the camera.
+
+Optional Enhanced search reorders the selected batch using a plain-language description. It requires a one-time model download of approximately 287 MB, then runs on your device. The model can be removed at any time. Ranking is a reference for choosing a source, not a guarantee of suitability or acceptance.
+
+Crop, change the background, and adjust JPEG file size. Keep preparation records and check existing files before sharing them. Photos and query text are not uploaded for processing.
+
+No account is required. See the privacy policy for details of permissions, model download sources and third-party SDK technical diagnostics.
+
+PhotoID Studio is independent of government agencies. It does not issue official documents or guarantee acceptance. Check the receiving institution's current requirements before use.
+
+What's new (if the field applies to this submission):
+Fixed preparing photos with common built-in sizes. Improved support for larger system text and clearer recovery when model storage, downloads or deletion are unavailable. Unified model-size display and clarified optional model download guidance. Manual photo selection and the original launch animation are preserved.

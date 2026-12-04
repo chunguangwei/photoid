@@ -1243,7 +1243,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelStatusDownloading => '下载中';
 
   @override
-  String get modelStatusCorrupt => '模型不完整，请删除后重新下载';
+  String get modelStatusCorrupt => '模型文件不完整，请重新下载。';
 
   @override
   String get modelDownload => '下载模型';
@@ -1307,4 +1307,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelWifiBlocked => '当前非 Wi-Fi，已按开关暂停下载。';
+
+  @override
+  String get modelLoading => '正在检查模型存储…';
+
+  @override
+  String get modelAccessFailed => '暂时无法访问模型存储。请检查设备可用空间后重试。';
+
+  @override
+  String get modelDeleteFailed => '未能删除模型，请重试。';
+
+  @override
+  String get modelDownloadFailed => '下载中断。请检查网络和设备可用空间后重试。';
+
+  @override
+  String get modelRetry => '重试';
 }

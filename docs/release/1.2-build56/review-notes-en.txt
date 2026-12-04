@@ -1,0 +1,30 @@
+PhotoID Studio 1.2.0 (56) — review preparation. Uploaded December 4, 2026; not yet resubmitted.
+
+PhotoID helps users find and prepare a source photo from a batch, based on the photo dimensions they choose. Manual photo selection and camera entry remain available. No login is required.
+
+Suggested review path:
+1. Open AI photo finder on Home. Choose a common photo size or enter custom requirements.
+2. Select a batch of photos or a local folder. The app analyzes selected local images for faces and crop-resolution references. Inspect the grouped results and open a candidate to see its dimensions and reasons. These are preparation references, not institutional approval.
+3. Optionally enable Enhanced. The first use requires a user-confirmed download of approximately 287 MB of model data from ModelScope, with a Hugging Face mirror and origin as fallbacks. Downloading transfers model files only; it does not upload photos or queries. Checksum verification and resume are supported. A Wi-Fi connection is recommended; the app does not enforce a Wi-Fi-only network restriction.
+4. Once downloaded, Enhanced ranks the current batch on the device by a plain-language query. Choose a description that matches the images in the test batch, such as "a portrait photo of a person". Ranking is advisory and does not determine whether a photo will be accepted. The downloaded model can be deleted in Mine > Image model. Basic selection and preparation do not require this optional download.
+5. Choose Prepare with this photo to continue through the existing crop, background and JPEG file-size workflow. Preparation history and existing-file checks are also available.
+
+Changes in build 56:
+- We found and fixed a failure when adopting a source with many built-in sizes: their file-size ranges could be rejected when creating the preparation record. The intended batch-to-preparation flow is now verified on the iPhone. We do not know whether this failure affected your previous review.
+- Respects system text enlargement; primary Home tools adapt to a single column on narrow screens with larger text.
+- The model page distinguishes loading, storage-access failure and ready states, and provides recovery after access/download/deletion failures.
+- Uses decimal MB consistently. Removed a Wi-Fi-only switch that did not enforce a network restriction; the page now gives accurate connection guidance.
+- Preserves the original launch animation and manual photo/camera entry.
+
+All photo processing is performed on the device. The background-removal model is bundled with the app; the optional Enhanced semantic model is downloaded after consent and then runs locally. The privacy policy separately describes Google ML Kit technical diagnostics. No claim is made that other apps lack these features.
+
+The app is independent of government agencies, does not issue documents, and does not guarantee acceptance by any institution.
+
+Review focus: please evaluate the complete workflow from a chosen batch/folder to grouped source references and an explicitly adopted photo, with optional on-device query ranking. We understand that original source code or a different visual style alone does not resolve Guideline 4.3(a). If a similarity concern remains, please identify the screen, feature or metadata within this app that requires substantive changes, so we can address it directly.
+
+The app is designed for iPhone. The complete review path above was verified in the final production build on iPhone 13 / iOS 27.2.1.
+
+Demo video (iOS 1.2.0 build56, authorized project fixtures): https://github.com/chunguangwei/photoid/releases/download/v1.2.1/review-flow-ios-build56.mp4
+
+Source: https://github.com/chunguangwei/photoid
+Privacy: https://chunguangwei.github.io/photoid/privacy-policy

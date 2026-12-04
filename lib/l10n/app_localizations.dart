@@ -2459,7 +2459,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelStatusCorrupt.
   ///
   /// In en, this message translates to:
-  /// **'Model incomplete. Delete and download again.'**
+  /// **'Model files are incomplete. Download again.'**
   String get modelStatusCorrupt;
 
   /// No description provided for @modelDownload.
@@ -2575,6 +2575,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not on Wi-Fi; download paused per your setting.'**
   String get modelWifiBlocked;
+
+  /// No description provided for @modelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking model storage…'**
+  String get modelLoading;
+
+  /// No description provided for @modelAccessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model storage is unavailable. Check your available device storage, then retry.'**
+  String get modelAccessFailed;
+
+  /// No description provided for @modelDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the model. Please try again.'**
+  String get modelDeleteFailed;
+
+  /// No description provided for @modelDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download interrupted. Check your connection and available storage, then try again.'**
+  String get modelDownloadFailed;
+
+  /// No description provided for @modelRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get modelRetry;
 }
 
 class _AppLocalizationsDelegate

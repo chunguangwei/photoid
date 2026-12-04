@@ -32,6 +32,12 @@ android {
         // ML Kit 要求 minSdk 21+，minSdk 26 覆盖 PRD 兼容范围（Android 8.0+）且避免旧 API 兼容层
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
+        // The bundled ONNX runtime supports ARM only. Do not advertise a
+        // Flutter ABI whose AI runtime cannot be loaded after installation.
+        ndk {
+            abiFilters.clear()
+            abiFilters += setOf("armeabi-v7a", "arm64-v8a")
+        }
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`

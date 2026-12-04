@@ -222,7 +222,8 @@ class ApplicationTaskStore {
         s.minFileKb < 0 ||
         s.maxFileKb < 0 ||
         s.minFileKb > 2048 ||
-        s.maxFileKb > 2048 ||
+        // Common bundled sizes permit files up to 10 MB.
+        s.maxFileKb > 10 * 1024 ||
         (s.maxFileKb > 0 && s.minFileKb > s.maxFileKb)) {
       throw ArgumentError('Invalid output requirements');
     }

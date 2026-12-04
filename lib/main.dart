@@ -88,14 +88,6 @@ class _PhotoIdAppState extends State<PhotoIdApp> {
           return const Locale('en');
         },
         debugShowCheckedModeBanner: false,
-        builder: (context, child) {
-          final scaler = MediaQuery.textScalerOf(context)
-              .clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3);
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: scaler),
-            child: child!,
-          );
-        },
         theme: photoIdTheme(Brightness.light),
         darkTheme: photoIdTheme(Brightness.dark),
         home: const SplashPage(),

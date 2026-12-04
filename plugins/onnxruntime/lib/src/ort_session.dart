@@ -245,6 +245,36 @@ class OrtSessionOptions {
 
   OrtSessionOptions() {
     _create();
+    if (Platform.isAndroid) {
+      // ARM64 Android environments can advertise SME without being able to
+      // execute RDSVL (observed on the Apple Silicon Android emulator).
+      // Keep the portable MLAS kernels for every Android session, including
+      // startup warmup and optional embeddings. Other platforms are unchanged.
+      // Official ORT key: onnxruntime_session_options_config_keys.h.
+      try {
+        addConfigEntry('mlas.disable_kleidiai', '1');
+      } catch (_) {
+        release();
+        rethrow;
+      }
+    }
+  }
+
+  /// Adds an ONNX Runtime session configuration entry.
+  void addConfigEntry(String key, String value) {
+    final keyPtr = key.toNativeUtf8();
+    final valuePtr = value.toNativeUtf8();
+    try {
+      final statusPtr = OrtEnv.instance.ortApiPtr.ref.AddSessionConfigEntry
+          .asFunction<
+              bg.OrtStatusPtr Function(ffi.Pointer<bg.OrtSessionOptions>,
+                  ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>)>()(
+              _ptr, keyPtr.cast<ffi.Char>(), valuePtr.cast<ffi.Char>());
+      OrtStatus.checkOrtStatus(statusPtr);
+    } finally {
+      malloc.free(keyPtr);
+      malloc.free(valuePtr);
+    }
   }
 
   void _create() {

@@ -1,0 +1,5 @@
+// Dart looks up this statically linked API by name at runtime. Keep it through
+// dead stripping/LTO and preserve global exports in the main executable.
+OTHER_LDFLAGS = $(inherited) -Wl,-u,_OrtGetApiBase -Wl,-export_dynamic
+// The archive's post-link strip step must also keep global FFI symbols.
+STRIP_STYLE = non-global
