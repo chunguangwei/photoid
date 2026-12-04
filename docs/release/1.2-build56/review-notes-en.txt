@@ -1,4 +1,4 @@
-PhotoID Studio 1.2.0 (56) — review preparation. Uploaded December 4, 2026; not yet resubmitted.
+PhotoID Studio 1.2.0 (56)
 
 PhotoID helps users find and prepare a source photo from a batch, based on the photo dimensions they choose. Manual photo selection and camera entry remain available. No login is required.
 

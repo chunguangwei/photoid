@@ -15,7 +15,7 @@
 | 05 | 实际端侧语义查询及排序 | 用描述给照片排序 | Describe it. Rank your batch. |
 | 06 | 正式应用中模型已安装状态 | 模型可选，照片本机处理 | Optional model. Local processing. |
 
-输出目录 `assets/screenshots/build56/store/{en,zh}/{63,65,69}/`。尺寸为 1206×2622、1242×2688、1320×2868，PNG/RGB，无透明通道。按 [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) 准备；63 对应 Dynamic Island medium（必需），65/69 供已有大屏槽位使用。真实采集设备仍是 iPhone13，标题画布不构成其他设备的实机验收。App Store Connect 上传接受状态需另行核对，不填写未经采集的 iPad 截图。
+输出目录 `assets/screenshots/build56/store/{en,zh}/{63,65,69}/`。尺寸为 1206×2622、1242×2688、1320×2868，PNG/RGB，无透明通道。按 [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) 准备；63 对应 Dynamic Island medium（必需），65/69 供已有大屏槽位使用。真实采集设备仍是 iPhone13，标题画布不构成其他设备的实机验收。App Store Connect 已接受中英文各 6 张 63 档截图，其余尺寸继承新素材，不填写未经采集的 iPad 截图。
 
 ## 连续审核演示
 
@@ -23,8 +23,8 @@
 
 两次真实输入为 `a plain blue background` 与 `a portrait photo of a person`：前者把 Blank.jpg 排第一，后者把人像排第一；基础裁切/人脸提示保留。仅使用 5 张已有授权的项目文件（肖像、小图、模糊图、同人并排图、无人物蓝图），没有读取私人相册。这是查询影响排序的流程证据，不是多场景相关性基准，也不能作为“其他应用没有此能力”的依据。肖像来源与许可见 [素材许可](../../../assets/demo/LICENSE.md)。
 
-## 待操作
+## 送审状态（2026-12-04 16:15，Asia/Shanghai）
 
-- 在原 App Store 记录中用本套截图替换旧图，核对每个语言及旧的大屏槽位，不混用 build55 的 Wi-Fi-only 画面。
-- 关联处理完成的 build56，填入准确审核说明及演示链接，再更新审核。
+- 已在原 App Store 记录替换中英文截图，逐项检查两种语言的 iPhone 尺寸：63 档各 6 张；其他尺寸没有自定义旧图，使用现有新素材。65/69 档画布保留为备用，未另行上传。
+- 已关联 build56，保存审核说明及真实演示链接，点击「更新审核」后再点击「重新提交至 App 审核」。最终显示 1.2.0（56）「等待审核」。
 - iPad 兼容模式尚无实机测试结果，不声称已验收或原生适配。
