@@ -30,6 +30,19 @@ flutter_ios_podfile_setup
 target 'Runner' do
   use_frameworks!
 
+  # Retain the same 1.30.0 SDK when the upstream archive is unavailable.
+  # Verify every local file against the checked-in manifest before use.
+  ort_cache = File.join(__dir__, '.ort-cache', '1.30.0')
+  if File.directory?(ort_cache)
+    verifier = File.expand_path('../scripts/prepare_ios_ort.py', __dir__)
+    unless system('python3', verifier, '--cache-dir', ort_cache)
+      raise 'ONNX Runtime cache verification failed; refusing to use changed SDK files.'
+    end
+    ['onnxruntime-c', 'onnxruntime-objc'].each do |name|
+      pod name, :path => File.join('.ort-cache', '1.30.0', name)
+    end
+  end
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths

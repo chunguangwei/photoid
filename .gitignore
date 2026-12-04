@@ -53,6 +53,7 @@ app.*.map.json
 # iOS
 ios/Pods/
 ios/.symlinks/
+ios/.ort-cache/
 
 # Android
 android/.gradle/
