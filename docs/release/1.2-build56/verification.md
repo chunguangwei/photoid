@@ -1,0 +1,58 @@
+# Build 56 验证记录（2026-12-04）
+
+## 自动验证
+
+| 检查 | 结果 |
+|---|---|
+| `flutter test --no-pub --no-version-check --reporter expanded` | 260 项全部通过，0 失败 |
+| `dart analyze lib` | No issues found |
+| `dart analyze test` | No issues found |
+| `dart analyze integration_test` | No issues found |
+| `flutter test test/tools/capture_design_fixes.dart --no-pub --no-version-check` | 1 个工程渲染用例通过，12 张中英文工程图已生成并检查关键图 |
+| `git diff --check` | 无空白错误 |
+| Pub 锁文件 | 恢复原始内容，`git diff --exit-code -- pubspec.lock` 通过；没有依赖版本升级 |
+| 恢复锁文件后重跑 | 不设置镜像环境变量，以默认 `flutter test --no-pub --no-version-check test/accessibility_text_test.dart` 重跑，3 项通过 |
+| 商店文案 | EN/ZH 推广文本均不超过 170 字符，描述均不超过 4000 字符 |
+
+测试恢复期间使用 `PUB_HOSTED_URL=https://pub.flutter-io.cn` 下载缺失的 Pub 包，并以锁文件与校验值保持版本；项目与 Flutter 工具自身的临时锁文件 URL 改动已恢复。没有引入新依赖。已存在的 Xcode 配置及其他未提交文件保留，未并入本次修复。
+
+`flutter analyze` 的 LSP 初始化在此含中文路径环境报 `FormatException: Unterminated string`，所以改用 SDK 的 `dart analyze`。整个仓库的 `dart analyze` 另外列出 18 条既有 ONNX 插件/示例目录 info；本次应用、测试及集成测试三个目录单独检查均无问题，没有将全仓库描述为零提示。
+
+## 回归覆盖
+
+- 全局缩放：生产 `PhotoIdApp` 在系统 200% 字号下将 16pt 文本正确放大为 32pt；修复前为 20.8pt。
+- 首页：320pt 宽度、200% 字号下中英文功能标签不截断，主入口可读。
+- 页面：中英文、明暗模式下，首页、规格详情、自定义规格、KB 工具、设置、找照片设置和模型页的 200% 字号布局检查。
+- 模型：初始化过程中不提供下载；存储失败显示错误与重试；重试成功恢复下载入口；已装 287,000,000 字节显示 287 MB；删除失败后保留模型、提示原因并恢复操作。
+- 下载：真实 loopback HTTP 源中途断流，页面显示错误并保留断点；点击续传后文件 SHA 校验与原子发布成功，模型变为 ready，下载字节为 `abc`。
+- 既有人工选图、取消、过期任务阻止采用、模型开关、制作与导出相关测试继续通过。
+
+全局字体、存储失败、MB 单位、删除失败和英文首页截断均先观察到预期测试失败，再修复通过。扩大 200% 页面覆盖后又观察到自定义底色下拉框横向溢出 61px，补 `isExpanded` 后对应 27 项审核回归通过。没有修改测试期望以掩盖布局错误。
+
+## 独立复核
+
+`design_fix_final_review` 只读检查了本次代码与文案，未发现 Critical/Important 回归。提出下载错误页面缺少直接 widget 覆盖的 minor，随后已用真实断流→续传测试补足。之后发现的自定义下拉框问题通过 RED→GREEN 验证，没有再次派发重复复核。
+
+## 可视化与设备边界
+
+`ui-review/` 中的图片来自 Flutter widget 工程渲染，使用测试字体和临时数据；错误图通过存储异常注入生成。它们用于审查布局与错误恢复，不能作为原生相册、模型识别质量、真机性能或 App Store 最终截图的证据。
+
+- 工程图正常字号与 200% 字号已检查：功能卡片文字完整，重试按钮可达，模型页错误提示不覆盖操作。
+- USB 识别到 iPhone 13，iPad Air 实机不可用。
+- iPhone 镜像连接/重试均提示无法连接；未改变用户的账户或网络设置。
+- `/Applications/Xcode.app/Contents/Developer/Applications` 不存在，无法用 Simulator 应用操作；原生构建还报告现有 Google ML Kit 模拟器 arm64 限制。
+- **未完成**：原生相册滑动多选、目录授权、真实模型排序、iPad 兼容模式、VoiceOver、系统最大辅助字号、最终商店截图/视频。
+
+## iOS 构建
+
+执行 `flutter build ios --debug --no-pub --no-codesign`：首次发现原生插件链接仍指向已失效的 Pub 缓存；运行 `flutter pub get --offline` 后链接已刷新。
+
+第二次构建在 CocoaPods 下载 `onnxruntime-c` 1.30.0 时失败：
+
+```text
+curl: (60) SSL: no alternative certificate subject name matches target host name 'download.onnxruntime.ai'
+```
+
+官方 podspec 的源为 `https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.30.0.zip`。检查其 DNS CDN 别名 `onnxruntimepackages.azureedge.net` 对应路径返回 404；GitHub 发布元数据访问亦未取得可验证的替代归档。未使用 `curl -k`、跳过 TLS、替换未知二进制或擅自改变依赖版本。
+
+因此本轮没有成功生成 build56 iOS 应用、签名 IPA、安装新包或上传 App Store。下次构建需要先恢复可信的同版本依赖来源，再完成签名和设备验收。

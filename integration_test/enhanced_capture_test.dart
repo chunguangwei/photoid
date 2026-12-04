@@ -78,8 +78,8 @@ void main() {
       note('export-$name-$lang');
     }
     final queries = {
-      'en': 'office photo in a business suit',
-      'zh': '穿西装的职业照'
+      'en': 'a portrait photo of a person',
+      'zh': '单人肖像照片'
     };
     Object? bodyError;
     try {

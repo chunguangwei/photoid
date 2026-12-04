@@ -311,49 +311,53 @@ class _HomeTabState extends State<_HomeTab> {
             )),
       ),
     ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 2,
-      children: [
+    return LayoutBuilder(builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(14) > 18.2;
+      final columns = constraints.maxWidth >= 600 ||
+              (!largeText && constraints.maxWidth >= 280)
+          ? 2
+          : 1;
+      final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+      return Wrap(spacing: 10, runSpacing: 10, children: [
         for (final (icon, _, label, onTap) in items)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            margin: EdgeInsets.zero,
-            child: InkWell(
-              onTap: onTap,
-              child: Row(
-                children: [
-                  const SizedBox(width: 14),
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(icon,
-                        color: Theme.of(context).colorScheme.primary, size: 20),
+          SizedBox(
+            width: width,
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              margin: EdgeInsets.zero,
+              child: InkWell(
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 72),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(icon,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 20),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: Text(label,
+                              style: Theme.of(context).textTheme.titleSmall)),
+                    ]),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(label,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-      ],
-    );
+      ]);
+    });
   }
 
   /// 拍证件照大卡：滚动到热门规格区（规格即拍摄入口）。

@@ -173,7 +173,7 @@ void main() {
   });
   for (final lang in ['zh', 'en']) {
     for (final dark in [true, false]) {
-      testWidgets('finder setup fits small screen $lang dark=$dark',
+      testWidgets('finder setup fits small screen at 200% $lang dark=$dark',
           (tester) async {
         tester.view.physicalSize = const Size(320, 900);
         tester.view.devicePixelRatio = 1;
@@ -186,7 +186,7 @@ void main() {
         final task = (await tester.runAsync(() => DemoTask.open(store, lang)))!;
         await tester.pumpWidget(host(
             MediaQuery(
-                data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+                data: const MediaQueryData(textScaler: TextScaler.linear(2)),
                 child: PhotoFinderPage(
                     taskId: task.id, store: store, gateway: EmptyGateway())),
             lang: lang,

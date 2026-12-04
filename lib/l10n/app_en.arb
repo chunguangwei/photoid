@@ -573,7 +573,7 @@
   "modelStatusMissing": "Not downloaded",
   "modelStatusPartial": "Partially downloaded. You can resume.",
   "modelStatusDownloading": "Downloading",
-  "modelStatusCorrupt": "Model incomplete. Delete and download again.",
+  "modelStatusCorrupt": "Model files are incomplete. Download again.",
   "modelDownload": "Download model",
   "modelPause": "Pause",
   "modelResume": "Resume download",
@@ -592,5 +592,10 @@
   "enhancedStop": "Stop ranking",
   "enhancedDisclaimer": "Semantic reference ranking; results not guaranteed. ID-photo checks are unaffected.",
   "enhancedModelMissing": "Model not installed. Download it in Mine › Image model.",
-  "modelWifiBlocked": "Not on Wi-Fi; download paused per your setting."
+  "modelWifiBlocked": "Not on Wi-Fi; download paused per your setting.",
+  "modelLoading": "Checking model storage…",
+  "modelAccessFailed": "Model storage is unavailable. Check your available device storage, then retry.",
+  "modelDeleteFailed": "Could not delete the model. Please try again.",
+  "modelDownloadFailed": "Download interrupted. Check your connection and available storage, then try again.",
+  "modelRetry": "Retry"
 }

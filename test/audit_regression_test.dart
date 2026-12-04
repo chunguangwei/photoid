@@ -113,7 +113,7 @@ void main() {
         ('kb', const KbToolPage()),
         ('settings', const SettingsPage()),
       ]) {
-        testWidgets('$name $locale dark=$dark fits a 320px phone at 130% text',
+        testWidgets('$name $locale dark=$dark fits a 320px phone at 200% text',
             (tester) async {
           tester.view.physicalSize = const Size(320, 640);
           tester.view.devicePixelRatio = 1;
@@ -126,7 +126,7 @@ void main() {
             theme: photoIdTheme(dark ? Brightness.dark : Brightness.light),
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context)
-                  .copyWith(textScaler: const TextScaler.linear(1.3)),
+                  .copyWith(textScaler: const TextScaler.linear(2)),
               child: child!,
             ),
             home: page,

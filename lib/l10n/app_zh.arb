@@ -478,7 +478,7 @@
   "modelStatusMissing": "未下载",
   "modelStatusPartial": "已下载部分，可继续",
   "modelStatusDownloading": "下载中",
-  "modelStatusCorrupt": "模型不完整，请删除后重新下载",
+  "modelStatusCorrupt": "模型文件不完整，请重新下载。",
   "modelDownload": "下载模型",
   "modelPause": "暂停",
   "modelResume": "继续下载",
@@ -497,5 +497,10 @@
   "enhancedStop": "停止排序",
   "enhancedDisclaimer": "语义参考排序，不保证检索结果；证件照检测不受影响。",
   "enhancedModelMissing": "模型未安装，先在「我的-图片处理模型」下载",
-  "modelWifiBlocked": "当前非 Wi-Fi，已按开关暂停下载。"
+  "modelWifiBlocked": "当前非 Wi-Fi，已按开关暂停下载。",
+  "modelLoading": "正在检查模型存储…",
+  "modelAccessFailed": "暂时无法访问模型存储。请检查设备可用空间后重试。",
+  "modelDeleteFailed": "未能删除模型，请重试。",
+  "modelDownloadFailed": "下载中断。请检查网络和设备可用空间后重试。",
+  "modelRetry": "重试"
 }

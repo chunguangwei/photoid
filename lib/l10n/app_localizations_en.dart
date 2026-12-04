@@ -1323,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelStatusCorrupt =>
-      'Model incomplete. Delete and download again.';
+      'Model files are incomplete. Download again.';
 
   @override
   String get modelDownload => 'Download model';
@@ -1394,4 +1394,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get modelWifiBlocked =>
       'Not on Wi-Fi; download paused per your setting.';
+
+  @override
+  String get modelLoading => 'Checking model storage…';
+
+  @override
+  String get modelAccessFailed =>
+      'Model storage is unavailable. Check your available device storage, then retry.';
+
+  @override
+  String get modelDeleteFailed =>
+      'Could not delete the model. Please try again.';
+
+  @override
+  String get modelDownloadFailed =>
+      'Download interrupted. Check your connection and available storage, then try again.';
+
+  @override
+  String get modelRetry => 'Retry';
 }
