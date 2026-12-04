@@ -17,4 +17,4 @@ No account is required. See the privacy policy for details of permissions, model
 PhotoID Studio is independent of government agencies. It does not issue official documents or guarantee acceptance. Check the receiving institution's current requirements before use.
 
 What's new (if the field applies to this submission):
-Improved support for larger system text and clearer recovery when model storage, downloads or deletion are unavailable. Unified model-size display and clarified optional model download guidance. Manual photo selection and the original launch animation are preserved.
+Fixed preparing photos with common built-in sizes. Improved support for larger system text and clearer recovery when model storage, downloads or deletion are unavailable. Unified model-size display and clarified optional model download guidance. Manual photo selection and the original launch animation are preserved.

@@ -1,32 +1,30 @@
-# Build 56 图示与真实演示准备
+# Build56 正式应用截图与审核演示
 
-已完成独立 QA App 的真机截图和连续操作录屏，位于 `build/releases/1.2.0-56/qa-evidence/`。录屏展示实际分组、端侧排序、进入制作及文件检查；仅裁去开头的系统文件导航，没有拼接结果。它是验收证据，尚不是正式 App 的最终商店素材。旧 build55 图片保留作历史记录，不应直接冒充 build56 新截图。
+2026-12-04 已从安装在 iPhone 13 / iOS 27.2.1 的正式应用 `cn.wcg.idphoto` 1.2.0（56）采集。素材不是 widget 渲染，也没有改绘应用界面、检测结果或模型排序。
 
-## 截图内容
+## 商店截图
 
-| 顺序 | 真实画面 | 中文标题 | English title |
+原始图片与设备记录：[assets/screenshots/build56](../../../assets/screenshots/build56/manifest.json)。中英文各 6 张，按文件名 01–06 排序：
+
+| 顺序 | 实际内容 | 中文标题 | English title |
 |---|---|---|---|
-| 1 | 正常首页，AI 找照片与人工制作入口 | 从一批照片里挑原图 | Find a starting photo in a batch |
-| 2 | 实际常用尺寸选择与自定义入口 | 先选需要的尺寸 | Choose the size you need |
-| 3 | 导入真实混合批次后的检测分组、尺寸参考 | 先比较，再选原图 | Compare sources before preparing |
-| 4 | 与输入图片内容相符的描述、真实排序结果 | 用描述为这批照片排序 | Describe and rank this batch |
-| 5 | 正常模型页面，体积与删除入口 | 可选下载，本地运行 | Optional download. Local processing. |
+| 01 | 首页及人工制作入口 | 从一批照片里挑原图 | Find a starting photo in a batch |
+| 02 | 常用尺寸与自定义入口 | 选常用尺寸，也能自定义 | Choose a common or custom size |
+| 03 | 批量相册或本地文件夹入口 | 相册多选，或选择文件夹 | Select photos or a folder |
+| 04 | 真实分析后的候选与参考分组 | 对照人脸与裁切参考 | Compare face and crop references |
+| 05 | 实际端侧语义查询及排序 | 用描述给照片排序 | Describe it. Rank your batch. |
+| 06 | 正式应用中模型已安装状态 | 模型可选，照片本机处理 | Optional model. Local processing. |
 
-每套分别保留原始截图、设备与系统版本、语言、构建号。采集前核对 App Store Connect 当前接受的尺寸。不得把桌面 widget 渲染图称为真机或最终商店截图。
+输出目录 `assets/screenshots/build56/store/{en,zh}/{63,65,69}/`。尺寸为 1206×2622、1242×2688、1320×2868，PNG/RGB，无透明通道。按 [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) 准备；63 对应 Dynamic Island medium（必需），65/69 供已有大屏槽位使用。真实采集设备仍是 iPhone13，标题画布不构成其他设备的实机验收。App Store Connect 上传接受状态需另行核对，不填写未经采集的 iPad 截图。
 
-## 录制脚本（约 60–90 秒）
+## 连续审核演示
 
-1. 首页进入 AI 找照片，选择目标尺寸。
-2. 从系统相册或文件目录导入有授权的混合批次：单人肖像、多人照片、低分辨率照片和无人物图片。素材只用于录制，不新增内置示例入口。
-3. 展示真实分析分组，打开候选查看尺寸和原因。不可把“推荐”解释为机构认证。
-4. 如展示加强版，先说明可选约 287 MB 下载。使用与批次内容相符的查询，连续录制排序前后；不得手动改序冒充模型结果。
-5. 选择原图进入裁切、背景、JPEG 大小设置，保存结果，再展示文件尺寸检查。
-6. 最后展示人工选图/拍照入口仍可使用。
+正式应用原生录屏剪取为 `build/releases/1.2.0-56/formal-evidence/review-flow-ios-build56.mp4`，从批次分析结果开始，连续展示两次查询、不同排序、选择原图、进入制作、文件检查和保存任务。仅裁头尾，没有拼接结果。原始 XCTest 录制保留在本机，不公开包含文件选择器其他位置名称的完整录制。
 
-## 采集门槛
+两次真实输入为 `a plain blue background` 与 `a portrait photo of a person`：前者把 Blank.jpg 排第一，后者把人像排第一；基础裁切/人脸提示保留。仅使用 5 张已有授权的项目文件（肖像、小图、模糊图、同人并排图、无人物蓝图），没有读取私人相册。这是查询影响排序的流程证据，不是多场景相关性基准，也不能作为“其他应用没有此能力”的依据。肖像来源与许可见 [素材许可](../../../assets/demo/LICENSE.md)。
 
-- 不能继续使用“穿西装”查询搭配毛衣人像。当前 capture 脚本改用与既有肖像素材相符的描述；既有同人变体只适合工程验证，不足以单独证明语义区分能力。
-- 不使用私人相册、通知、证件号或未授权人像。可以采用已有授权素材，且查询必须符合素材真实内容。
-- 不伪造下载进度、检测理由、推荐分组或语义排序，不用手工拼接输出结果掩盖失败。
-- 在最终正常应用上补采集；widget 渲染和内部素材注入测试只作为工程参考。
-- iPad 兼容模式、原生多选和文件授权必须另做真实操作验收，不能从 widget 测试推断通过。
+## 待操作
+
+- 在原 App Store 记录中用本套截图替换旧图，核对每个语言及旧的大屏槽位，不混用 build55 的 Wi-Fi-only 画面。
+- 关联处理完成的 build56，填入准确审核说明及演示链接，再更新审核。
+- iPad 兼容模式尚无实机测试结果，不声称已验收或原生适配。

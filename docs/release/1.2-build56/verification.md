@@ -78,3 +78,9 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
 1.2.0（56）App Store IPA：77,664,466 字节，SHA-256 `8ad43241dddc65949de500c0fc9ded0cd720e7134819d50e1c968742f46f8b65`。codesign strict/deep、正式分发 profile、Bundle ID、版本、ONNX 动态导出均通过；未包含 XCTest、QA 相册助手和错误记录标识。最低 iOS 17.0、设备族 `[1]`。此前 `974784...` 等包是历史候选，已归档到 diagnostics，不应上传。
 
 最后一次原生 XCTest 会话 `final-evidence.xcresult` 正常结束，1 项控制用例、0 失败；流程结果另由实际页面及保存文件核对，而非把控制器结束等同功能断言。264 项 Dart 回归通过，独立代码复核的 24 项相关测试通过。相册样本删除后可见数为 0。整理后的英文录屏是连续原生画面，仅裁头尾，未拼接或重排结果。正式 App Store 截图及 iPad 真机验收仍未完成。
+
+## 正式应用补录与上传（12 月 4 日）
+
+Xcode 上传原归档 1.2.0（56）成功，日志返回 Upload succeeded / EXPORT SUCCEEDED；此操作没有重新提交 App Review。正式应用已下载并校验可选语义模型，实测同一 5 张项目文件的两种查询改变排序，原有参考分组保留；进入制作后存储 295×413 JPEG，任务 ready=true。该记录保存在 a2637e0ec990934f584d13b894ffc4d7，清理需恢复 UI 自动化连接后仅删除此测试记录。
+
+正式截图中英文各 6 张，商店尺寸 1206×2622 / 1242×2688 / 1320×2868，共 36 张 PNG，RGB 无透明；已检查图片内容和尺寸。正式原生录屏截取头尾，内部结果未剪接重排。新一轮清理控制器启动遇到 XCTest 启用自动化模式超时，不能计为通过。Mac 锁屏另阻止 App Store Connect 的截图上传、构建关联与重新送审；已向用户请求解锁。

@@ -1,4 +1,4 @@
-DRAFT — PhotoID Studio 1.2.0 (56). This candidate has not been submitted for review.
+PhotoID Studio 1.2.0 (56) — review preparation. Uploaded December 4, 2026; not yet resubmitted.
 
 PhotoID helps users find and prepare a source photo from a batch, based on the photo dimensions they choose. Manual photo selection and camera entry remain available. No login is required.
 
@@ -10,7 +10,7 @@ Suggested review path:
 5. Choose Prepare with this photo to continue through the existing crop, background and JPEG file-size workflow. Preparation history and existing-file checks are also available.
 
 Changes in build 56:
-- Fixed adopting a source photo with common built-in sizes. Their existing file-size requirements are preserved when saving and reopening preparation records.
+- We found and fixed a failure when adopting a source with many built-in sizes: their file-size ranges could be rejected when creating the preparation record. The intended batch-to-preparation flow is now verified on the iPhone. We do not know whether this failure affected your previous review.
 - Respects system text enlargement; primary Home tools adapt to a single column on narrow screens with larger text.
 - The model page distinguishes loading, storage-access failure and ready states, and provides recovery after access/download/deletion failures.
 - Uses decimal MB consistently. Removed a Wi-Fi-only switch that did not enforce a network restriction; the page now gives accurate connection guidance.
@@ -19,6 +19,10 @@ Changes in build 56:
 All photo processing is performed on the device. The background-removal model is bundled with the app; the optional Enhanced semantic model is downloaded after consent and then runs locally. The privacy policy separately describes Google ML Kit technical diagnostics. No claim is made that other apps lack these features.
 
 The app is independent of government agencies, does not issue documents, and does not guarantee acceptance by any institution.
+
+Review focus: please evaluate the complete workflow from a chosen batch/folder to grouped source references and an explicitly adopted photo, with optional on-device query ranking. We understand that original source code or a different visual style alone does not resolve Guideline 4.3(a). If a similarity concern remains, please identify the screen, feature or metadata within this app that requires substantive changes, so we can address it directly.
+
+The app targets iPhone (device family 1). We tested the final production build on iPhone 13 / iOS 27.2.1. We have not completed a physical iPad compatibility-mode test and do not claim native iPad adaptation.
 
 Source: https://github.com/chunguangwei/photoid
 Privacy: https://chunguangwei.github.io/photoid/privacy-policy
