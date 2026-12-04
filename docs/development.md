@@ -1,6 +1,6 @@
 # PhotoID 开发文档（Development Guide）
 
-> **当前发布准备：Android 1.2.1（4057）**，见[验收记录](release/1.2.1-build4057/README.md)。iOS 原 1.2.0（55）被拒记录未重新送审；修复 build56 已上传并补齐正式素材，等待关联与提交。
+> **当前 Android 版本：1.2.1（4057）**，见[验收记录](release/1.2.1-build4057/README.md)。iOS 原 1.2.0（55）被拒记录未重新送审；修复 build56 已上传并补齐正式素材，等待关联与提交。
 
 面向贡献者与维护者的架构与流程说明。用户-facing 介绍见 [README](../README.md)。
 English readers: the codebase comments and ARB sources are authoritative; this

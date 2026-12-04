@@ -36,3 +36,9 @@ For help, include your app version, device/system version, and steps to reproduc
 Photo processing runs locally. Google ML Kit may send technical diagnostics and usage metrics; see the privacy policy for details.
 
 照片在本地处理，Google ML Kit 可发送技术诊断与使用指标，详见隐私政策。
+
+## 当前发布与审核进度
+
+- [Android 1.2.1 发布确认与校验](release/1.2.1-build4057/published-2026-12-04.md)
+- [iOS build56 正式截图及演示](release/1.2-build56/screenshots-and-video.md)
+- [App Store 实时状态核对](release/1.2-build56/appstore-status-2026-12-04.md)

@@ -40,4 +40,4 @@
 
 正式 APK：167,501,337 字节，SHA-256 `1a933ab58434b0b09b9ebdf8b5cf507ac25b5396d9aaaeffc67ce2a3f0e1486c`。实际包名 cn.wcg.photoid，versionName1.2.1/versionCode4057，包含 ARM32/64 完整 Flutter+ONNX 库，代码内包含 Android 兼容配置。签名 SHA-256 与原公开 1.2.0 完全一致。模拟器中由公开旧版原位覆盖升级，UID 与首次安装时间一致；修复后正式 release 进程启动 60 秒仍存活，未见该 PID 的原生致命崩溃。
 
-编译源码功能提交 `99c593e`；截图及文案提交另有记录。实际包完整校验数据和验收日志存于 `build/releases/1.2.1-4057/`。当前还未公开发布，发布后再核对 GitHub latest 及应用内更新解析。
+编译源码功能提交 `99c593e`；截图及文案提交另有记录。实际包完整校验数据和验收日志存于 `build/releases/1.2.1-4057/`。已公开发布 [v1.2.1](https://github.com/chunguangwei/photoid/releases/tag/v1.2.1)。GitHub latest API 已返回 v1.2.1；使用实际线上 JSON 验证旧版1.2.0能识别升级，当前1.2.1不重复提示。

@@ -28,3 +28,5 @@ Demo video (iOS 1.2.0 build56, authorized project fixtures): https://github.com/
 
 Source: https://github.com/chunguangwei/photoid
 Privacy: https://chunguangwei.github.io/photoid/privacy-policy
+
+We prefer written communication through App Store Connect.
