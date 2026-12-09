@@ -30,3 +30,7 @@
 - 本记录不创建定时提醒或自动轮询；届时继续处理时先核对最新状态，再决定是否发送跟进。
 
 参考：[审核状态与申诉](https://developer.apple.com/help/app-review/after-submitting-for-review/review-status/)、[联系 App Review](https://developer.apple.com/help/app-review/after-submitting-for-review/contact-app-review/)。
+
+## 12 月 9 日跟进已执行
+
+已实查 build56 仍「等待审核」、审核消息无新增，并在原 case 103025127621 成功发送书面状态查询。见[核查与发送回执记录](followup-2026-12-09.md)。保留当前提交继续审核。

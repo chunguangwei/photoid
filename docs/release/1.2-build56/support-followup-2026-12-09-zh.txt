@@ -1,0 +1,20 @@
+你好，
+
+我想就原案例 103025127621 跟进 PhotoID Studio 新版的审核状态。
+
+App ID：6811734521
+Bundle ID：cn.wcg.idphoto
+提交 ID：490a7db7-2fcc-4468-9b22-1f50b7276ff0
+本次版本：iOS 1.2.0（56）
+重新提交时间：2026 年 12 月 4 日 16:15（北京时间，UTC+8）
+
+截至 12 月 9 日，App Store Connect 仍显示“等待审核”，审核消息中尚无本次构建的新回复。此前 1.2.0（55）曾因 Guideline 4.3(a) 被拒；本次已替换为修复后的 build56，并更新中英文真实截图、商店文案和详细审核备注。
+
+烦请协助确认：
+1. build56 是否已正确进入有效审核队列，是否需要我们补充材料或完成其他操作？
+2. 如本次提交需要进一步审核，能否将此状态查询转交 App Review 团队，并告知当前可提供的处理进展？
+
+审核备注中已提供完整体验步骤和真机演示：
+https://github.com/chunguangwei/photoid/releases/download/v1.2.1/review-flow-ios-build56.mp4
+
+请保留本次提交继续审核。如需补充资料，我们会及时配合。希望通过此案例或 App Store Connect 书面沟通。感谢协助。
