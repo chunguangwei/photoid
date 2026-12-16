@@ -16,5 +16,5 @@
 - 静态检查用 `dart analyze lib test integration_test`，单元和组件测试用 `flutter test --no-pub`。
 - 工程渲染用 `flutter test --no-pub test/tools/capture_studio.dart`。该脚本依赖本机字体和 Flutter SDK 路径，输出在 `build/design-review-studio/`。图像用于走查，不能代表真机界面。
 - iOS 先核对本地 ONNX Runtime 缓存，再用 `flutter build ios --debug --no-codesign --no-pub` 做无签名构建。
-- Android 使用 `flutter build apk --release --no-pub --target-platform android-arm,android-arm64`，再运行 `python3 scripts/verify_android_abis.py build/app/outputs/flutter-apk/app-release.apk`。没有正式签名配置时本地包使用调试签名，不用于发布。
+- Android 等测试和 iOS 构建结束后单独执行，避免并发命令重写 Flutter 生成的插件注册文件。使用 `flutter build apk --release --target-platform android-arm,android-arm64`，再运行 `python3 scripts/verify_android_abis.py build/app/outputs/flutter-apk/app-release.apk`。没有正式签名配置时本地包使用调试签名，不用于发布。
 - 真机验收仍需在隔离测试环境使用授权样本，复测滑动多选、相机、文件夹访问、截图识别、两图对比、编辑与导出、历史任务读取及权限取消。不要为测试卸载正式应用。
