@@ -166,10 +166,28 @@ class _HomeTabState extends State<_HomeTab> {
     }
   }
 
+  String trSize(BuildContext context, PhotoSpec s) =>
+      '${Tr.of(context).specName(s)} · ${s.pixelWidth} × ${s.pixelHeight} px';
+  PhotoSpec? _selected;
+  Future<void> _chooseSize() async {
+    final spec = await Navigator.push<PhotoSpec>(
+        context,
+        MaterialPageRoute(
+            builder: (_) => PhotoSpecPickerPage(initialSpec: _selected)));
+    if (mounted && spec != null) setState(() => _selected = spec);
+  }
+
   Future<void> _start(bool camera) async {
-    final spec = await Navigator.push<PhotoSpec>(context,
-        MaterialPageRoute(builder: (_) => const PhotoSpecPickerPage()));
-    if (!mounted || spec == null) return;
+    final PhotoSpec spec;
+    try {
+      spec = _selected ??
+          await _specsFuture
+              .then((all) => all.firstWhere((s) => s.id == "one_inch"));
+    } catch (e) {
+      if (mounted) showPhotoActionError(context, e);
+      return;
+    }
+    if (!mounted) return;
     if (camera) {
       await Navigator.push(
           context, MaterialPageRoute(builder: (_) => CameraPage(spec: spec)));
@@ -231,63 +249,69 @@ class _HomeTabState extends State<_HomeTab> {
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
+                            if (snapshot.hasData)
+                              ListTile(
+                                  key: const Key('home-size'),
+                                  onTap: _chooseSize,
+                                  leading: const Icon(Icons.straighten),
+                                  trailing: const Icon(Icons.unfold_more),
+                                  title: Text(trSize(
+                                      context,
+                                      _selected ??
+                                          snapshot.data!.firstWhere(
+                                              (s) => s.id == "one_inch")))),
                             _applicationEntries(context, l),
                             const SizedBox(height: 16),
                             _primaryGrid(context, l),
                             const SizedBox(height: 18),
-                            Row(children: [
-                              Expanded(
-                                  child: Text(l.studioRecent,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge)),
-                              TextButton(
-                                  key: const Key('home-tasks'),
-                                  onPressed: _openTasks,
-                                  child: Text(l.studioAll))
-                            ]),
-                            Card(
-                                child: Column(children: [
-                              if (_recent.isEmpty)
-                                ListTile(
-                                    leading: const Icon(Icons.history),
-                                    title: Text(l.finderSaveRecords),
-                                    subtitle: Text(l.taskEmpty),
-                                    onTap: _openTasks,
-                                    trailing: const Icon(Icons.chevron_right)),
-                              for (final t in _recent)
-                                ListTile(
-                                    leading: t.hasSource
-                                        ? ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(9),
-                                            child: Image.file(
-                                                _store!.sourceFile(t),
-                                                width: 44,
-                                                height: 56,
-                                                cacheWidth: 140,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) =>
-                                                    const Icon(
-                                                        Icons.folder_outlined)))
-                                        : const Icon(Icons.folder_outlined),
-                                    title: Text(t.name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis),
-                                    subtitle: Text(
-                                        '${t.outputs.where((o) => o.ready).length} / ${t.outputs.length} ${l.taskFilesCount}'),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () async {
-                                      await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) =>
-                                                  ApplicationTaskPage(
-                                                      taskId: t.id,
-                                                      store: _store)));
-                                      if (mounted) await _loadCustomSpecs();
-                                    }),
-                            ])),
+                            if (_recent.isNotEmpty) ...[
+                              Row(children: [
+                                Expanded(
+                                    child: Text(l.studioRecent,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge)),
+                                TextButton(
+                                    key: const Key('home-tasks'),
+                                    onPressed: _openTasks,
+                                    child: Text(l.studioAll))
+                              ]),
+                              Card(
+                                  child: Column(children: [
+                                for (final t in _recent)
+                                  ListTile(
+                                      leading: t.hasSource
+                                          ? ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(9),
+                                              child: Image.file(
+                                                  _store!.sourceFile(t),
+                                                  width: 44,
+                                                  height: 56,
+                                                  cacheWidth: 140,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const Icon(Icons
+                                                          .folder_outlined)))
+                                          : const Icon(Icons.folder_outlined),
+                                      title: Text(t.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis),
+                                      subtitle: Text(
+                                          '${t.outputs.where((o) => o.ready).length} / ${t.outputs.length} ${l.taskFilesCount}'),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () async {
+                                        await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (_) =>
+                                                    ApplicationTaskPage(
+                                                        taskId: t.id,
+                                                        store: _store)));
+                                        if (mounted) await _loadCustomSpecs();
+                                      }),
+                              ])),
+                            ],
                             ListTile(
                                 leading: const Icon(Icons.collections_outlined),
                                 title: Text(l.homeMyAlbum),
@@ -449,7 +473,8 @@ class _HomeTabState extends State<_HomeTab> {
                   await Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const PhotoFinderPage()));
+                          builder: (_) =>
+                              PhotoFinderPage(initialSpec: _selected)));
                   if (mounted) await _loadCustomSpecs();
                 },
                 icon: const Icon(Icons.center_focus_strong),
@@ -473,11 +498,7 @@ class _HomeTabState extends State<_HomeTab> {
     final theme = Theme.of(context);
     final items = <(IconData, String, VoidCallback)>[
       (Icons.straighten, l.studioSize, () => _scrollToHot(context)),
-      (
-        Icons.palette_outlined,
-        l.homeChangeBg,
-        () => _pickFromGallery(context, studentPhotoSpec)
-      ),
+      (Icons.palette_outlined, l.homeChangeBg, () => _start(false)),
       (
         Icons.compress,
         l.homeChangeKb,

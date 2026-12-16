@@ -2707,6 +2707,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size'**
   String get studioSize;
+
+  /// No description provided for @finderModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Face and size checks are built in. Download the optional model to search by description.'**
+  String get finderModelHint;
+
+  /// No description provided for @finderTextSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by description'**
+  String get finderTextSearch;
+
+  /// No description provided for @finderMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get finderMore;
+
+  /// No description provided for @finderModelError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not rank photos. Try a different description or check the model.'**
+  String get finderModelError;
 }
 
 class _AppLocalizationsDelegate

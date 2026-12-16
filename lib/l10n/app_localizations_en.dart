@@ -1463,4 +1463,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioSize => 'Size';
+
+  @override
+  String get finderModelHint =>
+      'Face and size checks are built in. Download the optional model to search by description.';
+
+  @override
+  String get finderTextSearch => 'Search by description';
+
+  @override
+  String get finderMore => 'More options';
+
+  @override
+  String get finderModelError =>
+      'Could not rank photos. Try a different description or check the model.';
 }

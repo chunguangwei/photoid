@@ -519,5 +519,9 @@
   "studioMore": "规格与工具",
   "studioSource": "从哪里找？",
   "studioAllSizes": "全部尺寸",
-  "studioSize": "选尺寸"
+  "studioSize": "选尺寸",
+  "finderModelHint": "人脸和尺寸可直接识别。按描述找照片需下载模型。",
+  "finderTextSearch": "按描述找照片",
+  "finderMore": "更多选项",
+  "finderModelError": "未能完成排序，请换个描述或检查模型。"
 }

@@ -5,7 +5,8 @@ import '../services/embedding_model_store.dart';
 
 /// 「我的」→ 图片处理模型：查看状态、下载/暂停/删除加强版语义模型。
 class EmbeddingModelPage extends StatefulWidget {
-  const EmbeddingModelPage({super.key, this.store});
+  const EmbeddingModelPage({super.key, this.store, this.startOnOpen = false});
+  final bool startOnOpen;
   final EmbeddingModelStore? store;
   @override
   State<EmbeddingModelPage> createState() => _EmbeddingModelPageState();
@@ -20,7 +21,14 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load().then((_) {
+      if (mounted &&
+          widget.startOnOpen &&
+          _store != null &&
+          _store!.status != EmbeddingModelStatus.ready) {
+        _download();
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -49,6 +57,12 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
       await s.startDownload(onProgress: (p) {
         if (mounted) setState(() => _progress = p);
       });
+      if (mounted &&
+          widget.startOnOpen &&
+          s.status == EmbeddingModelStatus.ready &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.pop(context);
+      }
     } catch (_) {
       if (mounted) setState(() => _error = 'download');
     } finally {
@@ -96,6 +110,14 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  @override
+  void dispose() {
+    if (_busy) {
+      _store?.pauseDownload();
+    }
+    super.dispose();
   }
 
   String _mb(int b) => (b / 1000000).round().toString();

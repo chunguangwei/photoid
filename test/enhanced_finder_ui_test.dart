@@ -19,12 +19,21 @@ class CandidateGateway implements FinderGateway {
         'session': 'candidate',
         'visited': 1,
         'entries': [
-          {'id': 'one', 'name': 'source.jpg', 'relativePath': 'local/source.jpg'}
+          {
+            'id': 'one',
+            'name': 'source.jpg',
+            'relativePath': 'local/source.jpg'
+          }
         ]
       };
     }
     if (method == 'analyze') {
-      return {'width': 1000, 'height': 1400, 'faces': [], 'fingerprint': 'test'};
+      return {
+        'width': 1000,
+        'height': 1400,
+        'faces': [],
+        'fingerprint': 'test'
+      };
     }
     if (method == 'materialize') return {'path': path};
     return null;
@@ -34,31 +43,33 @@ class CandidateGateway implements FinderGateway {
 /// 真实 store（临时目录 + 合成 manifest）驱动，行为可控且无网络。
 Future<EmbeddingModelStore> fakeStore(Directory dir,
     {required bool ready}) async {
-  final store = await EmbeddingModelStore.open(
-      root: dir,
-      manifest: const [
-        EmbeddingFileSpec(
-            'a.bin', 3, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
-      ]);
+  final store = await EmbeddingModelStore.open(root: dir, manifest: const [
+    EmbeddingFileSpec('a.bin', 3,
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+  ]);
   if (ready) await store.file('a.bin').writeAsBytes([1, 2, 3]);
   return store;
 }
 
 /// 打开 finder 并让候选批次就绪。
-Future<void> openFinder(WidgetTester tester, FinderGateway gateway,
-    ApplicationTaskStore store, String taskId, EmbeddingModelStore embed) async {
+Future<void> openFinder(
+    WidgetTester tester,
+    FinderGateway gateway,
+    ApplicationTaskStore store,
+    String taskId,
+    EmbeddingModelStore embed) async {
   await tester.pumpWidget(host(Builder(
       builder: (ctx) => Scaffold(
           body: FilledButton(
               onPressed: () => Navigator.push(
-                  ctx,
-                  MaterialPageRoute(
-                      builder: (_) => PhotoFinderPage(
-                          taskId: taskId,
-                          store: store,
-                          gateway: gateway,
-                          embeddingStore: embed)),
-              ),
+                    ctx,
+                    MaterialPageRoute(
+                        builder: (_) => PhotoFinderPage(
+                            taskId: taskId,
+                            store: store,
+                            gateway: gateway,
+                            embeddingStore: embed)),
+                  ),
               child: const Text('Open finder'))))));
   await tester.tap(find.text('Open finder'));
   await settleFiles(tester);
@@ -71,6 +82,49 @@ Future<void> openFinder(WidgetTester tester, FinderGateway gateway,
 }
 
 void main() {
+  for (final ready in [false, true]) {
+    testWidgets(
+        'finder offers optional model before choosing photos, ready=$ready',
+        (tester) async {
+      final dir =
+          (await tester.runAsync(() => Directory.systemTemp.createTemp()))!;
+      addTearDown(() => dir.delete(recursive: true));
+      final store = ApplicationTaskStore(dir);
+      final embed =
+          (await tester.runAsync(() => fakeStore(dir, ready: ready)))!;
+      await tester.pumpWidget(
+          host(PhotoFinderPage(store: store, embeddingStore: embed)));
+      await settleFiles(tester);
+      final offer = find.byKey(const Key('finder-model-offer'));
+      expect(offer, ready ? findsNothing : findsOneWidget);
+      expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('finder-photos')))
+              .onPressed,
+          isNotNull);
+      if (ready) return;
+      await tester.ensureVisible(offer);
+      await tester.tap(offer);
+      await settleFiles(tester);
+      await tester.tap(find.text('Cancel'));
+      await settleFiles(tester);
+      expect(embed.status, EmbeddingModelStatus.notInstalled);
+      expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('finder-photos')))
+              .onPressed,
+          isNotNull);
+      await tester.runAsync(
+          () => File('${embed.file("a.bin").path}.part').writeAsString('abc'));
+      await tester.tap(offer);
+      await settleFiles(tester);
+      await tester.tap(find.byKey(const Key('enhanced-download')));
+      await settleFiles(tester);
+      expect(embed.status, EmbeddingModelStatus.ready);
+      expect(offer, findsNothing);
+      expect(find.byType(PhotoFinderPage), findsOneWidget);
+    });
+  }
   testWidgets(
       'enhanced toggle: not installed opens download dialog, cancel hides input',
       (tester) async {
@@ -80,7 +134,8 @@ void main() {
     final store = ApplicationTaskStore(dir);
     final task = (await tester.runAsync(() => DemoTask.open(store, 'en')))!;
     final embed = (await tester.runAsync(() => fakeStore(dir, ready: false)))!;
-    await openFinder(tester, CandidateGateway('${dir.path}/out.jpg'), store, task.id, embed);
+    await openFinder(
+        tester, CandidateGateway('${dir.path}/out.jpg'), store, task.id, embed);
     final chip = find.byKey(const Key('enhanced-toggle'));
     expect(chip, findsOneWidget);
     await tester.tap(chip);
@@ -101,7 +156,8 @@ void main() {
     final store = ApplicationTaskStore(dir);
     final task = (await tester.runAsync(() => DemoTask.open(store, 'en')))!;
     final embed = (await tester.runAsync(() => fakeStore(dir, ready: true)))!;
-    await openFinder(tester, CandidateGateway('${dir.path}/out.jpg'), store, task.id, embed);
+    await openFinder(
+        tester, CandidateGateway('${dir.path}/out.jpg'), store, task.id, embed);
     await tester.tap(find.byKey(const Key('enhanced-toggle')));
     await settleFiles(tester);
     expect(embed.status, EmbeddingModelStatus.ready);

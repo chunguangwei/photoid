@@ -1373,4 +1373,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioSize => '选尺寸';
+
+  @override
+  String get finderModelHint => '人脸和尺寸可直接识别。按描述找照片需下载模型。';
+
+  @override
+  String get finderTextSearch => '按描述找照片';
+
+  @override
+  String get finderMore => '更多选项';
+
+  @override
+  String get finderModelError => '未能完成排序，请换个描述或检查模型。';
 }

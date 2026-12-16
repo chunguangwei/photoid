@@ -614,5 +614,9 @@
   "studioMore": "Sizes and tools",
   "studioSource": "Where are your photos?",
   "studioAllSizes": "All sizes",
-  "studioSize": "Size"
+  "studioSize": "Size",
+  "finderModelHint": "Face and size checks are built in. Download the optional model to search by description.",
+  "finderTextSearch": "Search by description",
+  "finderMore": "More options",
+  "finderModelError": "Could not rank photos. Try a different description or check the model."
 }

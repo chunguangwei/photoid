@@ -7,6 +7,7 @@ import 'package:photoid/l10n/app_localizations.dart';
 import 'package:photoid/theme/app_theme.dart';
 import 'package:photoid/pages/photo_finder_page.dart';
 import 'package:photoid/services/application_task_store.dart';
+import 'package:photoid/services/embedding_model_store.dart';
 import 'package:photoid/services/demo_task.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -254,6 +255,8 @@ void main() {
         .create(recursive: true);
     final store = ApplicationTaskStore(root);
     final paths = await writeFinderDemo(root);
+    final model =
+        await EmbeddingModelStore.open(root: Directory('${root.path}/model'));
     if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
     try {
       for (final lang in ['en', 'zh']) {
@@ -265,10 +268,20 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: PhotoFinderPage(
-                store: store, gateway: FixturePhotoGateway(paths))));
+                store: store,
+                embeddingStore: model,
+                gateway: FixturePhotoGateway(paths))));
         await tester.pumpAndSettle();
         expect(find.text('Try sample photos'), findsNothing);
         expect(find.text('体验示例照片'), findsNothing);
+        final offer = find.byKey(const Key("finder-model-offer"));
+        await tester.ensureVisible(offer);
+        await tester.tap(offer);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key("enhanced-download")), findsOneWidget);
+        await tester.tap(find.text(lang == "zh" ? "取消" : "Cancel"));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key("finder-size")));
         await tester.tap(find.byKey(const Key('finder-size')));
         await tester.pumpAndSettle();
         await File('${captures.path}/sizes-$lang.png')

@@ -324,60 +324,89 @@ class _ResultPageState extends State<ResultPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.projectSource != null)
+                  Row(children: [
+                    Expanded(
+                        child: _saved
+                            ? FilledButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .popUntil((route) => route.isFirst),
+                                icon: const Icon(Icons.add_a_photo_outlined),
+                                label: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  child: Text(l.doneRetake,
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600)),
+                                ),
+                              )
+                            : FilledButton.icon(
+                                onPressed:
+                                    _saving || report == null ? null : _save,
+                                icon: _saving
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.save_alt),
+                                label: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  child: Text(l.saveToGallery,
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600)),
+                                ),
+                              )),
+                    IconButton.filledTonal(
+                        key: const Key('result-more'),
+                        tooltip: l.finderMore,
+                        icon: const Icon(Icons.more_horiz),
+                        onPressed: _saving || report == null
+                            ? null
+                            : () async {
+                                final choice = await showModalBottomSheet<int>(
+                                    context: context,
+                                    showDragHandle: true,
+                                    builder: (ctx) => SafeArea(
+                                            child: SingleChildScrollView(
+                                                child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                              ListTile(
+                                                  leading: const Icon(
+                                                      Icons.ios_share),
+                                                  title: Text(l.deliveryExport),
+                                                  onTap: () =>
+                                                      Navigator.pop(ctx, 1)),
+                                              if (widget.projectSource != null)
+                                                ListTile(
+                                                    key: const Key(
+                                                        'create-photo-set'),
+                                                    leading: const Icon(Icons
+                                                        .collections_outlined),
+                                                    title: Text(
+                                                        _projectId == null
+                                                            ? l.taskSaveOutput
+                                                            : l.studioOutputs),
+                                                    onTap: () =>
+                                                        Navigator.pop(ctx, 2)),
+                                            ]))));
+                                if (!mounted) return;
+                                if (choice == 1) await _exportFiles();
+                                if (choice == 2) await _project();
+                              })
+                  ]),
+                  if (widget.onDelivered != null)
                     TextButton.icon(
-                        key: const Key('create-photo-set'),
-                        onPressed: _saving || report == null ? null : _project,
-                        icon: const Icon(Icons.add_photo_alternate_outlined),
-                        label: Text(_projectId == null
-                            ? l.taskSaveOutput
-                            : l.studioOutputs)),
-                  if (widget.onDelivered != null) ...[
-                    FilledButton.icon(
-                      key: const Key('save-output-to-task'),
-                      onPressed: _saving || report == null ? null : _saveToTask,
-                      icon: const Icon(Icons.playlist_add_check),
-                      label: Text(l.taskSaveOutput),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  if (!_saved) ...[
-                    FilledButton.icon(
+                        key: const Key('save-output-to-task'),
                         onPressed:
-                            _saving || report == null ? null : _exportFiles,
-                        icon: const Icon(Icons.ios_share),
-                        label: Text(l.deliveryExport)),
-                    const SizedBox(height: 4),
-                  ],
-                  _saved
-                      ? FilledButton.icon(
-                          onPressed: () => Navigator.of(context)
-                              .popUntil((route) => route.isFirst),
-                          icon: const Icon(Icons.add_a_photo_outlined),
-                          label: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            child: Text(l.doneRetake,
-                                style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w600)),
-                          ),
-                        )
-                      : TextButton.icon(
-                          onPressed: _saving || report == null ? null : _save,
-                          icon: _saving
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.save_alt),
-                          label: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            child: Text(l.saveToGallery,
-                                style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w600)),
-                          ),
-                        ),
+                            _saving || report == null ? null : _saveToTask,
+                        icon: const Icon(Icons.playlist_add_check),
+                        label: Text(l.taskSaveOutput)),
                 ]),
           ),
         ),

@@ -23,7 +23,8 @@ void main() {
         tester
             .widget<FilledButton>(find.byKey(const Key('finder-photos')))
             .onPressed,
-        isNull);
+        isNotNull);
+    expect(find.text("295 × 413 px"), findsWidgets);
     await tester.tap(find.byKey(const Key('finder-size')));
     await tester.pumpAndSettle();
     expect(find.byType(PhotoSpecPickerPage), findsOneWidget);

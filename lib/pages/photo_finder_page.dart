@@ -1,4 +1,3 @@
-import 'custom_spec_page.dart';
 import '../services/spec_library.dart';
 import 'application_task_page.dart';
 import 'requirements_import_page.dart';
@@ -27,7 +26,13 @@ enum PhotoFinderResult { used, manual }
 /// Existing task callers retain their saved requirements and replacement guard.
 class PhotoFinderPage extends StatefulWidget {
   const PhotoFinderPage(
-      {super.key, this.taskId, this.store, this.gateway, this.embeddingStore});
+      {super.key,
+      this.initialSpec,
+      this.taskId,
+      this.store,
+      this.gateway,
+      this.embeddingStore});
+  final PhotoSpec? initialSpec;
   final String? taskId;
   final ApplicationTaskStore? store;
   final FinderGateway? gateway;
@@ -60,11 +65,13 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
   final ValueNotifier<int> _rankDone = ValueNotifier<int>(0);
   bool _rankCancel = false;
   EmbeddingSession? _embed;
-  EmbeddingModelStatus _modelStatus = EmbeddingModelStatus.notInstalled;
+  EmbeddingModelStatus? _modelStatus;
+  bool _openingModel = false;
   bool get _draft => widget.taskId == null;
   PhotoSpec? get _spec =>
       _task?.outputs.isNotEmpty == true ? _task!.outputs.first.spec : null;
   bool get _busy =>
+      _openingModel ||
       _using ||
       _selectingSize ||
       _preparing ||
@@ -77,13 +84,25 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     _foreground = state == null || state == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
     _load();
+    _checkModel();
   }
 
   Future<void> _load() async {
     try {
       final store = widget.store ?? await ApplicationTaskStore.open();
-      final task = _draft
-          ? ApplicationTask(id: 'draft', name: '', updatedAt: DateTime.now())
+      final initial = _draft
+          ? (widget.initialSpec ??
+              (await _sizes).firstWhere((s) => s.id == 'one_inch'))
+          : null;
+      final task = initial != null
+          ? ApplicationTask(
+              id: 'draft',
+              name: initial.name,
+              updatedAt: DateTime.now(),
+              outputs: [
+                  ApplicationOutput(
+                      id: 'draft', fileName: 'photo', spec: initial)
+                ])
           : await store.get(widget.taskId!);
       if (!mounted) return;
       setState(() {
@@ -107,12 +126,22 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       final store = widget.embeddingStore ?? await EmbeddingModelStore.open();
       if (mounted) setState(() => _modelStatus = store.status);
     } catch (_) {
-      if (mounted) setState(() => _modelStatus = EmbeddingModelStatus.corrupt);
+      if (mounted) setState(() => _modelStatus = null);
     }
   }
 
   /// 首次开启加强版：未装模型先弹下载确认；就绪才打开。
   Future<void> _toggleEnhanced() async {
+    if (_openingModel) return;
+    setState(() => _openingModel = true);
+    try {
+      await _selectEnhanced();
+    } finally {
+      if (mounted) setState(() => _openingModel = false);
+    }
+  }
+
+  Future<void> _selectEnhanced() async {
     if (_enhancedOn) {
       setState(() {
         _enhancedOn = false;
@@ -126,6 +155,12 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       return;
     }
     await _checkModel();
+    if (!mounted) return;
+    if (_modelStatus == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).modelAccessFailed)));
+      return;
+    }
     if (_modelStatus != EmbeddingModelStatus.ready) {
       if (!mounted) return;
       final l = AppLocalizations.of(context);
@@ -133,7 +168,12 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
               context: context,
               builder: (ctx) => AlertDialog.adaptive(
                       title: Text(l.enhancedEnableTitle),
-                      content: Text(l.enhancedEnableBody),
+                      content: Text([
+                        if (_modelStatus == EmbeddingModelStatus.corrupt)
+                          l.modelStatusCorrupt,
+                        l.enhancedEnableBody,
+                        l.modelWifiHint
+                      ].join('\n')),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
@@ -141,7 +181,10 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                         FilledButton(
                             key: const Key('enhanced-download'),
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(l.modelDownload))
+                            child: Text(
+                                _modelStatus == EmbeddingModelStatus.partial
+                                    ? l.modelResume
+                                    : l.modelDownload))
                       ])) ??
           false;
       if (!go) return;
@@ -149,13 +192,13 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       await Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) =>
-                  EmbeddingModelPage(store: widget.embeddingStore)));
+              builder: (_) => EmbeddingModelPage(
+                  store: widget.embeddingStore, startOnOpen: true)));
       if (!mounted) return;
       await _checkModel();
       if (_modelStatus != EmbeddingModelStatus.ready) return;
     }
-    setState(() => _enhancedOn = true);
+    if (mounted) setState(() => _enhancedOn = true);
   }
 
   Future<EmbeddingSession> _ensureSession() async {
@@ -176,7 +219,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     });
     try {
       final session = await _ensureSession();
-      final all = _session?.candidates ?? const <FinderCandidate>[];
+      if (!mounted || _rankCancel) return;
+      final all = List<FinderCandidate>.of(
+          _session?.candidates ?? const <FinderCandidate>[]);
       final targets =
           all.where((c) => c.analysis.thumbnailPath.isNotEmpty).toList();
       setState(() => _rankTotal = targets.length);
@@ -194,13 +239,22 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
           _scores[c.analysis.id] = dot;
         } catch (_) {/* 不可解码的缩略图留在原位，不参与语义排序 */}
         // 逐张只刷新进度行，不重建整个结果列表。
+        if (!mounted || _rankCancel) break;
         _rankDone.value++;
       }
       if (mounted) setState(() {}); // 排序完成后整体重排一次
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.enhancedModelMissing)));
+        await _checkModel();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_modelStatus == EmbeddingModelStatus.ready
+                ? l.finderModelError
+                : l.enhancedModelMissing),
+            action: _modelStatus == EmbeddingModelStatus.ready
+                ? null
+                : SnackBarAction(
+                    label: l.modelDownload, onPressed: _toggleEnhanced)));
         setState(() => _enhancedOn = false);
       }
     } finally {
@@ -237,8 +291,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
 
   String? _importedName;
   final _sizes = SpecLibrary.load();
-  Future<void> _pickSpec(
-      {PhotoSpec? quick, bool custom = false, bool screenshot = false}) async {
+  Future<void> _pickSpec({PhotoSpec? quick, bool screenshot = false}) async {
     if (_busy || _task == null || (!_draft && _task!.outputs.isNotEmpty)) {
       return;
     }
@@ -260,9 +313,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
           await Navigator.push<PhotoSpec>(
               context,
               MaterialPageRoute(
-                  builder: (_) => custom
-                      ? CustomSpecPage(returnSpec: true, initialSpec: _spec)
-                      : PhotoSpecPickerPage(initialSpec: _spec)));
+                  builder: (_) => PhotoSpecPickerPage(initialSpec: _spec)));
       if (spec == null || !mounted) return;
       try {
         final task = _draft
@@ -300,6 +351,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       _error = null;
       _query = '';
       _showAll = false;
+      _scores.clear();
+      _rankCancel = true;
+      _semanticQuery = "";
     });
     try {
       await _session!.open(method,
@@ -735,52 +789,23 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                             if (_draft && all.isEmpty) ...[
-                              Text(l.finderChooseTarget,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(fontWeight: FontWeight.bold)),
-                              Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton.icon(
-                                      key: const Key('finder-size'),
-                                      onPressed: _busy ? null : _pickSpec,
-                                      icon: const Icon(Icons.search),
-                                      label: Text(l.studioAllSizes))),
+                              ListTile(
+                                  key: const Key('finder-size'),
+                                  tileColor: Theme.of(context).cardTheme.color,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18)),
+                                  leading: const Icon(Icons.straighten),
+                                  title: Text(_spec == null
+                                      ? l.finderChooseTarget
+                                      : tr.specName(_spec!)),
+                                  subtitle: _spec == null
+                                      ? null
+                                      : Text(
+                                          '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px'),
+                                  trailing: const Icon(Icons.unfold_more),
+                                  onTap: _busy ? null : _pickSpec),
+                              const SizedBox(height: 12),
                               _quickSizes(tr),
-                              const SizedBox(height: 8),
-                              if (_spec != null &&
-                                  !const [
-                                    'one_inch',
-                                    'two_inch',
-                                    'one_inch_small',
-                                    'one_inch_large'
-                                  ].contains(_spec!.id))
-                                ListTile(
-                                    leading: const Icon(Icons.check_circle),
-                                    title: Text(tr.specName(_spec!)),
-                                    subtitle: Text(
-                                        '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px')),
-                              Wrap(children: [
-                                TextButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _pickSpec(custom: true),
-                                    icon: const Icon(Icons.tune),
-                                    label: Text(l.finderCustomSize)),
-                                TextButton.icon(
-                                    onPressed: _busy || _task == null
-                                        ? null
-                                        : () => _pickSpec(screenshot: true),
-                                    icon: const Icon(
-                                        Icons.document_scanner_outlined),
-                                    label: Text(l.workflowExtract))
-                              ]),
-                              Text(
-                                  _spec == null
-                                      ? l.finderChooseSizeFirst
-                                      : l.studioSource,
-                                  style: Theme.of(context).textTheme.titleLarge)
                             ] else
                               Card(
                                   child: ListTile(
@@ -825,6 +850,41 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                       setState(() => _sourcesExpanded = true),
                                   child: Text(
                                       '${l.finderChangePhotos} (${s!.total})')),
+                            if (_draft &&
+                                all.isEmpty &&
+                                _modelStatus != null &&
+                                _modelStatus != EmbeddingModelStatus.ready)
+                              Card(
+                                  child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          14, 12, 14, 4),
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(l.finderModelHint,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium),
+                                            TextButton.icon(
+                                                key: const Key(
+                                                    'finder-model-offer'),
+                                                onPressed: _busy
+                                                    ? null
+                                                    : _toggleEnhanced,
+                                                icon: const Icon(
+                                                    Icons.download_outlined),
+                                                label: Text(
+                                                    '${_modelStatus == EmbeddingModelStatus.partial ? l.modelResume : l.modelDownload} · ${l.modelSizeApprox}'))
+                                          ]))),
+                            if (_draft && all.isEmpty)
+                              TextButton.icon(
+                                  icon: const Icon(
+                                      Icons.document_scanner_outlined),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _pickSpec(screenshot: true),
+                                  label: Text(l.workflowExtract)),
                             if (all.isEmpty || _sourcesExpanded) ...[
                               TextButton.icon(
                                   key: const Key('finder-manual'),
@@ -930,7 +990,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                         avatar: const Icon(
                                             Icons.auto_awesome_outlined,
                                             size: 18),
-                                        label: Text(l.enhancedTitle),
+                                        label: Text(l.finderTextSearch),
                                         selected: _enhancedOn,
                                         onSelected: _busy
                                             ? null
