@@ -123,7 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultTitle => 'Photo checks';
 
   @override
-  String get checkItemsTitle => 'Checks';
+  String get checkItemsTitle => 'Check details';
 
   @override
   String get verdictPass => 'File checks passed';
@@ -268,7 +268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeChangeBg => 'Background';
 
   @override
-  String get homeChangeKb => 'Resize KB';
+  String get homeChangeKb => 'File size';
 
   @override
   String get homeMyAlbum => 'My Photos';
@@ -493,7 +493,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Link copied. Open it in your browser to download.';
 
   @override
-  String get editZoomHint => 'Pinch & drag to adjust';
+  String get editZoomHint => 'Pinch to zoom, drag to position';
 
   @override
   String get editCropReset => 'Reset';
@@ -502,7 +502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTitle => 'Edit';
 
   @override
-  String get saveAction => 'Save';
+  String get saveAction => 'Preview photo';
 
   @override
   String get processingTitle => 'Creating your photo with AI';
@@ -643,7 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoChecksNote =>
-      'These checks cover selected file properties and general framing estimates. They do not certify compliance or guarantee acceptance. Check the receiving organization’s current requirements.';
+      'These checks are a guide. Check the recipient’s requirements before submitting.';
 
   @override
   String get checkFailedRetry => 'Checks could not be completed. Please retry.';
@@ -799,7 +799,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The source or requirements changed. Return to the task and prepare this version again.';
 
   @override
-  String get taskSaveOutput => 'Save file to task';
+  String get taskSaveOutput => 'Keep in project';
 
   @override
   String get taskOutputSaved => 'File saved to task';
@@ -1063,7 +1063,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Find candidates for this task in a folder or selected files. You choose which photo to use.';
 
   @override
-  String get finderManual => 'Choose a photo manually';
+  String get finderManual => 'Choose manually or take a photo';
 
   @override
   String get finderFolder => 'Choose a local folder';
@@ -1156,8 +1156,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The original file changed or is no longer accessible. Scan it again.';
 
   @override
-  String get finderSingle =>
-      'Single face; pose estimate within the reference range';
+  String get finderSingle => 'One face, looking forward';
 
   @override
   String get finderMultiple =>
@@ -1253,7 +1252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finderAdvanced => 'Formats, limits & privacy';
 
   @override
-  String get finderRecommend => 'Recommended';
+  String get finderRecommend => 'Suggested';
 
   @override
   String get finderAllPhotos => 'All photos';
@@ -1290,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use downloaded local folders. The system may retrieve photos or files you explicitly select from a provider.';
 
   @override
-  String get finderChangePhotos => 'Choose another batch';
+  String get finderChangePhotos => 'Change photos';
 
   @override
   String get finderPreparingSource => 'Preparing your photo…';
@@ -1366,11 +1365,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Describe in one sentence to rank this batch semantically';
 
   @override
-  String get enhancedEnableTitle => 'Enable Enhanced?';
+  String get enhancedEnableTitle => 'Download the search model?';
 
   @override
   String get enhancedEnableBody =>
-      'Needs a one-time ~287 MB semantic model download, then works offline. Photos stay on this device and are never uploaded.';
+      'Search selected photos by description on this device. The download is about 287 MB. Basic photo checks work without it.';
 
   @override
   String get enhancedSearchHint => 'e.g. office photo in a business suit';
@@ -1420,10 +1419,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectsTab => 'Projects';
 
   @override
-  String get studioFind => 'Find a portrait in a batch of photos';
+  String get studioFind => 'Pick a batch. We’ll suggest portraits.';
 
   @override
-  String get studioStart => 'Find photos';
+  String get studioStart => 'Find a photo';
 
   @override
   String get studioManual => 'Pick photo';
@@ -1441,7 +1440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioCompare => 'Compare';
 
   @override
-  String get studioCompareHint => 'Select two photos to compare';
+  String get studioCompareHint => 'Tap a thumbnail to swap photos';
 
   @override
   String get studioResults => 'Photo shortlist';
@@ -1466,7 +1465,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finderModelHint =>
-      'Face and size checks are built in. Download the optional model to search by description.';
+      'Face and size checks work offline. Searching by description needs a model.';
 
   @override
   String get finderTextSearch => 'Search by description';
@@ -1477,4 +1476,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get finderModelError =>
       'Could not rank photos. Try a different description or check the model.';
+
+  @override
+  String get finderPreviewChoice => 'Preview';
+
+  @override
+  String get cropEstimate => 'Est. crop';
 }

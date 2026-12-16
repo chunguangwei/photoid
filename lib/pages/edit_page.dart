@@ -249,11 +249,9 @@ class _EditPageState extends State<EditPage> {
                     title: Text(l.editTitle),
                     actions: [
                       if (result != null)
-                        IconButton(
-                            tooltip:
-                                _showOriginal ? l.chipPreview : l.chipOriginal,
-                            isSelected: _showOriginal,
-                            icon: const Icon(Icons.compare_outlined),
+                        TextButton(
+                            child: Text(
+                                _showOriginal ? l.chipPreview : l.chipOriginal),
                             onPressed: () =>
                                 setState(() => _showOriginal = !_showOriginal))
                     ]),
@@ -498,8 +496,11 @@ class _EditPageState extends State<EditPage> {
                                       maxFileKb: spec.maxFileKb));
                                 }
                               },
-                        child: Text(
-                            '${_spec.minFileKb}–${_spec.maxFileKb == 0 ? "∞" : _spec.maxFileKb} KB'))
+                        child: Text(_spec.minFileKb == 0 &&
+                                (_spec.maxFileKb == 10240 ||
+                                    _spec.maxFileKb == 0)
+                            ? l.homeChangeKb
+                            : '${_spec.minFileKb}–${_spec.maxFileKb == 0 ? "∞" : _spec.maxFileKb} KB'))
                 ]),
                 Text(l.editZoomHint, textAlign: TextAlign.center)
               ]
@@ -580,40 +581,43 @@ class _EditPageState extends State<EditPage> {
       Builder(builder: (context) => _swatch(context, bg));
   Widget _swatch(BuildContext context, SpecBackground bg) {
     final selected = bg.name == _spec.background.name;
-    return GestureDetector(
-      onTap: widget.fixedRequirements ||
-              _exporting ||
-              (_result == null && _error == null)
-          ? null
-          : () => _switchBackground(bg),
-      child: Column(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Color.fromARGB(255, bg.r, bg.g, bg.b),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.outlineVariant,
-                width: selected ? 2.5 : 1,
-              ),
-            ),
-            child: selected
-                ? Icon(Icons.check,
-                    size: 20,
-                    color: bg.r > 200 && bg.g > 200
+    return Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          onTap: widget.fixedRequirements ||
+                  _exporting ||
+                  (_result == null && _error == null)
+              ? null
+              : () => _switchBackground(bg),
+          child: Column(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Color.fromARGB(255, bg.r, bg.g, bg.b),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
                         ? Theme.of(context).colorScheme.primary
-                        : Colors.white)
-                : null,
+                        : Theme.of(context).colorScheme.outlineVariant,
+                    width: selected ? 2.5 : 1,
+                  ),
+                ),
+                child: selected
+                    ? Icon(Icons.check,
+                        size: 20,
+                        color: bg.r > 200 && bg.g > 200
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.white)
+                    : null,
+              ),
+              const SizedBox(height: 4),
+              Text(_bgLabel(bg), style: Theme.of(context).textTheme.labelSmall),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(_bgLabel(bg), style: Theme.of(context).textTheme.labelSmall),
-        ],
-      ),
-    );
+        ));
   }
 
   /// 底色名 → l10n（backgroundL10nKeys 映射，无键时原样展示）。

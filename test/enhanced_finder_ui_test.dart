@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoDialogAction;
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +107,9 @@ void main() {
       await tester.ensureVisible(offer);
       await tester.tap(offer);
       await settleFiles(tester);
+      if (Theme.of(tester.element(offer)).platform == TargetPlatform.iOS) {
+        expect(find.byType(CupertinoDialogAction), findsNWidgets(2));
+      }
       await tester.tap(find.text('Cancel'));
       await settleFiles(tester);
       expect(embed.status, EmbeddingModelStatus.notInstalled);
@@ -123,7 +127,9 @@ void main() {
       expect(embed.status, EmbeddingModelStatus.ready);
       expect(offer, findsNothing);
       expect(find.byType(PhotoFinderPage), findsOneWidget);
-    });
+    },
+        variant: TargetPlatformVariant(
+            <TargetPlatform>{TargetPlatform.iOS, TargetPlatform.android}));
   }
   testWidgets(
       'enhanced toggle: not installed opens download dialog, cancel hides input',
@@ -140,7 +146,7 @@ void main() {
     expect(chip, findsOneWidget);
     await tester.tap(chip);
     await settleFiles(tester);
-    expect(find.text('Enable Enhanced?'), findsOneWidget);
+    expect(find.text('Download the search model?'), findsOneWidget);
     expect(find.byKey(const Key('enhanced-download')), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await settleFiles(tester);

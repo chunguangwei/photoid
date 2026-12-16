@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkItemsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Checks'**
+  /// **'Check details'**
   String get checkItemsTitle;
 
   /// No description provided for @verdictPass.
@@ -551,7 +551,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeChangeKb.
   ///
   /// In en, this message translates to:
-  /// **'Resize KB'**
+  /// **'File size'**
   String get homeChangeKb;
 
   /// No description provided for @homeMyAlbum.
@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @editZoomHint.
   ///
   /// In en, this message translates to:
-  /// **'Pinch & drag to adjust'**
+  /// **'Pinch to zoom, drag to position'**
   String get editZoomHint;
 
   /// No description provided for @editCropReset.
@@ -983,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveAction.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
+  /// **'Preview photo'**
   String get saveAction;
 
   /// No description provided for @processingTitle.
@@ -1229,7 +1229,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoChecksNote.
   ///
   /// In en, this message translates to:
-  /// **'These checks cover selected file properties and general framing estimates. They do not certify compliance or guarantee acceptance. Check the receiving organization’s current requirements.'**
+  /// **'These checks are a guide. Check the recipient’s requirements before submitting.'**
   String get photoChecksNote;
 
   /// No description provided for @checkFailedRetry.
@@ -1517,7 +1517,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskSaveOutput.
   ///
   /// In en, this message translates to:
-  /// **'Save file to task'**
+  /// **'Keep in project'**
   String get taskSaveOutput;
 
   /// No description provided for @taskOutputSaved.
@@ -1991,7 +1991,7 @@ abstract class AppLocalizations {
   /// No description provided for @finderManual.
   ///
   /// In en, this message translates to:
-  /// **'Choose a photo manually'**
+  /// **'Choose manually or take a photo'**
   String get finderManual;
 
   /// No description provided for @finderFolder.
@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// No description provided for @finderSingle.
   ///
   /// In en, this message translates to:
-  /// **'Single face; pose estimate within the reference range'**
+  /// **'One face, looking forward'**
   String get finderSingle;
 
   /// No description provided for @finderMultiple.
@@ -2333,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @finderRecommend.
   ///
   /// In en, this message translates to:
-  /// **'Recommended'**
+  /// **'Suggested'**
   String get finderRecommend;
 
   /// No description provided for @finderAllPhotos.
@@ -2399,7 +2399,7 @@ abstract class AppLocalizations {
   /// No description provided for @finderChangePhotos.
   ///
   /// In en, this message translates to:
-  /// **'Choose another batch'**
+  /// **'Change photos'**
   String get finderChangePhotos;
 
   /// No description provided for @finderPreparingSource.
@@ -2531,13 +2531,13 @@ abstract class AppLocalizations {
   /// No description provided for @enhancedEnableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable Enhanced?'**
+  /// **'Download the search model?'**
   String get enhancedEnableTitle;
 
   /// No description provided for @enhancedEnableBody.
   ///
   /// In en, this message translates to:
-  /// **'Needs a one-time ~287 MB semantic model download, then works offline. Photos stay on this device and are never uploaded.'**
+  /// **'Search selected photos by description on this device. The download is about 287 MB. Basic photo checks work without it.'**
   String get enhancedEnableBody;
 
   /// No description provided for @enhancedSearchHint.
@@ -2621,13 +2621,13 @@ abstract class AppLocalizations {
   /// No description provided for @studioFind.
   ///
   /// In en, this message translates to:
-  /// **'Find a portrait in a batch of photos'**
+  /// **'Pick a batch. We’ll suggest portraits.'**
   String get studioFind;
 
   /// No description provided for @studioStart.
   ///
   /// In en, this message translates to:
-  /// **'Find photos'**
+  /// **'Find a photo'**
   String get studioStart;
 
   /// No description provided for @studioManual.
@@ -2663,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioCompareHint.
   ///
   /// In en, this message translates to:
-  /// **'Select two photos to compare'**
+  /// **'Tap a thumbnail to swap photos'**
   String get studioCompareHint;
 
   /// No description provided for @studioResults.
@@ -2711,7 +2711,7 @@ abstract class AppLocalizations {
   /// No description provided for @finderModelHint.
   ///
   /// In en, this message translates to:
-  /// **'Face and size checks are built in. Download the optional model to search by description.'**
+  /// **'Face and size checks work offline. Searching by description needs a model.'**
   String get finderModelHint;
 
   /// No description provided for @finderTextSearch.
@@ -2731,6 +2731,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not rank photos. Try a different description or check the model.'**
   String get finderModelError;
+
+  /// No description provided for @finderPreviewChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get finderPreviewChoice;
+
+  /// No description provided for @cropEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. crop'**
+  String get cropEstimate;
 }
 
 class _AppLocalizationsDelegate

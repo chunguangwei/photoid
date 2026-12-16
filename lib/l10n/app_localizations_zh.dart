@@ -116,10 +116,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultTitle => '照片检测';
 
   @override
-  String get checkItemsTitle => '检测项';
+  String get checkItemsTitle => '查看检查详情';
 
   @override
-  String get verdictPass => '文件项目已通过';
+  String get verdictPass => '文件符合所选规格';
 
   @override
   String get verdictFail => '请检查未通过项';
@@ -256,7 +256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeChangeBg => '换底色';
 
   @override
-  String get homeChangeKb => '改KB';
+  String get homeChangeKb => '改大小';
 
   @override
   String get homeMyAlbum => '我的相册';
@@ -475,7 +475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateLinkCopied => '链接已复制，请用浏览器打开下载';
 
   @override
-  String get editZoomHint => '双指缩放、拖动调整构图';
+  String get editZoomHint => '双指缩放，拖动调整位置';
 
   @override
   String get editCropReset => '还原';
@@ -484,7 +484,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTitle => '编辑';
 
   @override
-  String get saveAction => '保存';
+  String get saveAction => '预览成片';
 
   @override
   String get processingTitle => '正在智能调整制作您的照片';
@@ -621,8 +621,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linkOpenFailed => '无法打开链接，可复制后在浏览器中访问。';
 
   @override
-  String get photoChecksNote =>
-      '检测仅涵盖部分文件属性与通用构图估计，不是合规认证，也不保证被接收。请核对接收机构的最新要求。';
+  String get photoChecksNote => '检查结果仅供参考，请以接收方的要求为准。';
 
   @override
   String get checkFailedRetry => '未能完成检测，请重试。';
@@ -767,7 +766,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get taskChanged => '原图或要求已改变，请回到任务重新制作这个版本。';
 
   @override
-  String get taskSaveOutput => '将成片存入任务';
+  String get taskSaveOutput => '存入制作清单';
 
   @override
   String get taskOutputSaved => '成片已存入任务';
@@ -1006,7 +1005,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get finderIntro => '从指定文件夹或所选文件中，寻找适合当前任务的候选照片，由你决定采用哪张。';
 
   @override
-  String get finderManual => '人工选图 / 拍照';
+  String get finderManual => '手动选图或拍照';
 
   @override
   String get finderFolder => '选择本地文件夹';
@@ -1090,7 +1089,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get finderChanged => '原始文件已改变或不可访问，请重新筛选。';
 
   @override
-  String get finderSingle => '单人脸，姿态估计在参考范围内';
+  String get finderSingle => '单人正面，角度合适';
 
   @override
   String get finderMultiple => '检测到多个人脸，请人工选择及裁剪';
@@ -1180,7 +1179,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get finderAdvanced => '支持格式与使用说明';
 
   @override
-  String get finderRecommend => '优先查看';
+  String get finderRecommend => '推荐';
 
   @override
   String get finderAllPhotos => '全部照片';
@@ -1213,7 +1212,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get finderProviderIos => '请使用已下载的本地文件夹。系统可能下载你从相册或文件提供方明确选择的照片。';
 
   @override
-  String get finderChangePhotos => '重新选择照片';
+  String get finderChangePhotos => '重新选图';
 
   @override
   String get finderPreparingSource => '正在准备原图…';
@@ -1283,10 +1282,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enhancedIntro => '用一句话描述，给本批照片做语义排序';
 
   @override
-  String get enhancedEnableTitle => '开启加强版？';
+  String get enhancedEnableTitle => '下载文字找图模型？';
 
   @override
-  String get enhancedEnableBody => '需要先下载约 287 MB 语义模型，之后离线可用。照片仅在本机处理，不会上传。';
+  String get enhancedEnableBody =>
+      '下载约 287 MB 后，可以用文字搜选中的照片。照片只在本机处理。取消也能继续基础筛选。';
 
   @override
   String get enhancedSearchHint => '例如：在办公室穿正装的照片';
@@ -1330,16 +1330,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectsTab => '作品';
 
   @override
-  String get studioFind => '从一批照片里挑出适合的原图';
+  String get studioFind => '从多张照片里选出适合的原图';
 
   @override
-  String get studioStart => '开始选片';
+  String get studioStart => '开始找照片';
 
   @override
   String get studioManual => '手动选图';
 
   @override
-  String get studioCheck => '查文件';
+  String get studioCheck => '检查照片';
 
   @override
   String get studioRecent => '最近制作';
@@ -1351,7 +1351,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioCompare => '对比';
 
   @override
-  String get studioCompareHint => '选两张照片进行对比';
+  String get studioCompareHint => '点下方缩略图更换对比照片';
 
   @override
   String get studioResults => '选片结果';
@@ -1375,7 +1375,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioSize => '选尺寸';
 
   @override
-  String get finderModelHint => '人脸和尺寸可直接识别。按描述找照片需下载模型。';
+  String get finderModelHint => '人脸和尺寸可直接识别。用文字找照片才需要下载模型。';
 
   @override
   String get finderTextSearch => '按描述找照片';
@@ -1385,4 +1385,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get finderModelError => '未能完成排序，请换个描述或检查模型。';
+
+  @override
+  String get finderPreviewChoice => '预览这张';
+
+  @override
+  String get cropEstimate => '预计裁剪';
 }

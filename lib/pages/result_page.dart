@@ -227,8 +227,8 @@ class _ResultPageState extends State<ResultPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 96,
-                  height: 128,
+                  width: MediaQuery.sizeOf(context).width * .29,
+                  height: MediaQuery.sizeOf(context).width * .39,
                   color: theme.colorScheme.surfaceContainerHighest,
                   child: Image.memory(widget.jpgBytes, fit: BoxFit.contain),
                 ),
@@ -271,7 +271,6 @@ class _ResultPageState extends State<ResultPage> {
             const SizedBox(height: 16),
             Text(l.photoChecksNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 16),
-            Text(l.checkItemsTitle, style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
             if (report == null)
               Padding(
@@ -286,9 +285,17 @@ class _ResultPageState extends State<ResultPage> {
                 ),
               )
             else
-              ...report.items.map(_buildCheckTile),
+              Card(
+                  child: ExpansionTile(
+                      title: Text(l.checkItemsTitle),
+                      initiallyExpanded: report.items.any((item) => !item.pass),
+                      childrenPadding:
+                          const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                    ...report.items.where((i) => !i.pass).map(_buildCheckTile),
+                    ...report.items.where((i) => i.pass).map(_buildCheckTile)
+                  ])),
             const SizedBox(height: 16),
-            Text(l.deliveryExportHint, style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
             TextField(
               controller: _nameController,
@@ -380,6 +387,8 @@ class _ResultPageState extends State<ResultPage> {
                                                   leading: const Icon(
                                                       Icons.ios_share),
                                                   title: Text(l.deliveryExport),
+                                                  subtitle: Text(
+                                                      l.deliveryExportHint),
                                                   onTap: () =>
                                                       Navigator.pop(ctx, 1)),
                                               if (widget.projectSource != null)

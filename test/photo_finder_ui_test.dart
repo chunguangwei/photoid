@@ -87,7 +87,7 @@ void main() {
     await settleFiles(tester, until: compare);
     await tester.tap(compare);
     await tester.pumpAndSettle();
-    expect(find.text('Select two photos to compare'), findsOneWidget);
+    expect(find.text('Tap a thumbnail to swap photos'), findsOneWidget);
     expect(find.text('next.jpg'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();

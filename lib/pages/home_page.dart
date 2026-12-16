@@ -101,6 +101,7 @@ class _HomeTab extends StatefulWidget {
 class _HomeTabState extends State<_HomeTab> {
   ApplicationTaskStore? _store;
   List<ApplicationTask> _recent = [];
+  final _library = ExpansibleController();
   final _searchKey = GlobalKey();
 
   /// 已保存的自定义规格（首页展示，可删除）
@@ -146,6 +147,7 @@ class _HomeTabState extends State<_HomeTab> {
 
   @override
   void dispose() {
+    _library.dispose();
     _searchFocus.dispose();
     _searchCtrl.dispose();
     super.dispose();
@@ -321,43 +323,54 @@ class _HomeTabState extends State<_HomeTab> {
                                         builder: (_) => const MyAlbumPage())),
                                 trailing: const Icon(Icons.chevron_right)),
                             const SizedBox(height: 20),
-                            _secondaryTools(context, l),
-                            if (_customSpecs.isNotEmpty)
-                              _customSpecsSection(context, l),
-                            const SizedBox(height: 16),
-                            if (snapshot.hasError) ...[
-                              Text(l.loadFailed),
-                              TextButton(
-                                onPressed: () => setState(
-                                    () => _specsFuture = SpecLibrary.load()),
-                                child: Text(l.retry),
-                              ),
-                            ],
-                            if (searching &&
-                                specs.isEmpty &&
-                                snapshot.connectionState ==
-                                    ConnectionState.done)
-                              Text(l.homeNoResults),
-                            TextField(
-                              focusNode: _searchFocus,
-                              key: _searchKey,
-                              controller: _searchCtrl,
-                              onChanged: (v) => setState(() => _query = v),
-                              decoration: InputDecoration(
-                                hintText: l.homeSearchHint,
-                                prefixIcon: const Icon(Icons.search),
-                                isDense: true,
-                                border: const OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            if (!searching) ...[
-                              _hotHeader(l),
-                              ..._hotSpecs(specs)
-                                  .map((s) => _specCard(context, s)),
-                              _allSpecsExpansion(context, l, specs),
-                            ] else
-                              ...specs.map((s) => _specCard(context, s)),
+                            Card(
+                                child: ExpansionTile(
+                                    controller: _library,
+                                    expansionAnimationStyle:
+                                        AnimationStyle.noAnimation,
+                                    maintainState: true,
+                                    leading: const Icon(Icons.tune),
+                                    title: Text(l.studioMore),
+                                    children: [
+                                  _secondaryTools(context, l),
+                                  if (_customSpecs.isNotEmpty)
+                                    _customSpecsSection(context, l),
+                                  const SizedBox(height: 16),
+                                  if (snapshot.hasError) ...[
+                                    Text(l.loadFailed),
+                                    TextButton(
+                                      onPressed: () => setState(() =>
+                                          _specsFuture = SpecLibrary.load()),
+                                      child: Text(l.retry),
+                                    ),
+                                  ],
+                                  if (searching &&
+                                      specs.isEmpty &&
+                                      snapshot.connectionState ==
+                                          ConnectionState.done)
+                                    Text(l.homeNoResults),
+                                  TextField(
+                                    focusNode: _searchFocus,
+                                    key: _searchKey,
+                                    controller: _searchCtrl,
+                                    onChanged: (v) =>
+                                        setState(() => _query = v),
+                                    decoration: InputDecoration(
+                                      hintText: l.homeSearchHint,
+                                      prefixIcon: const Icon(Icons.search),
+                                      isDense: true,
+                                      border: const OutlineInputBorder(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  if (!searching) ...[
+                                    _hotHeader(l),
+                                    ..._hotSpecs(specs)
+                                        .map((s) => _specCard(context, s)),
+                                    _allSpecsExpansion(context, l, specs),
+                                  ] else
+                                    ...specs.map((s) => _specCard(context, s)),
+                                ])),
                           ],
                         ),
                       ),
@@ -380,6 +393,9 @@ class _HomeTabState extends State<_HomeTab> {
             tooltip: l.homeSearchHint,
             icon: const Icon(Icons.search),
             onPressed: () async {
+              _library.expand();
+              await WidgetsBinding.instance.endOfFrame;
+              if (!context.mounted || _searchKey.currentContext == null) return;
               await Scrollable.ensureVisible(_searchKey.currentContext!,
                   duration: const Duration(milliseconds: 250), alignment: .15);
               if (context.mounted) {
@@ -543,6 +559,13 @@ class _HomeTabState extends State<_HomeTab> {
 
   /// 拍证件照大卡：滚动到热门规格区（规格即拍摄入口）。
   void _scrollToHot(BuildContext context) {
+    if (!_library.isExpanded) {
+      _library.expand();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollToHot(context);
+      });
+      return;
+    }
     if (_query.isNotEmpty) {
       _searchCtrl.clear();
       setState(() => _query = '');

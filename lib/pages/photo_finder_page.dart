@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoDialogAction;
 import '../services/spec_library.dart';
 import 'application_task_page.dart';
 import 'requirements_import_page.dart';
@@ -175,16 +176,29 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                         l.modelWifiHint
                       ].join('\n')),
                       actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(l.dialogCancel)),
-                        FilledButton(
-                            key: const Key('enhanced-download'),
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(
-                                _modelStatus == EmbeddingModelStatus.partial
-                                    ? l.modelResume
-                                    : l.modelDownload))
+                        if (Theme.of(ctx).platform == TargetPlatform.iOS) ...[
+                          CupertinoDialogAction(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(l.dialogCancel)),
+                          CupertinoDialogAction(
+                              key: const Key('enhanced-download'),
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(
+                                  _modelStatus == EmbeddingModelStatus.partial
+                                      ? l.modelResume
+                                      : l.modelDownload))
+                        ] else ...[
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(l.dialogCancel)),
+                          FilledButton(
+                              key: const Key('enhanced-download'),
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(
+                                  _modelStatus == EmbeddingModelStatus.partial
+                                      ? l.modelResume
+                                      : l.modelDownload))
+                        ],
                       ])) ??
           false;
       if (!go) return;
@@ -661,6 +675,11 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                 errorBuilder: (_, __, ___) =>
                                     const Icon(Icons.broken_image_outlined))))),
                 const SizedBox(height: 10),
+                const SizedBox(height: 2),
+                FilledButton.tonal(
+                    onPressed: () => Navigator.pop(ctx, c),
+                    child: Text(l.finderPreviewChoice)),
+                const SizedBox(height: 8),
                 Text(a.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -669,11 +688,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                 for (final r in c.reasons) Text(_reason(r, l)),
                 for (final crop in c.crops)
                   Text(
-                      '${crop.outputName} · ${crop.pixelWidth} × ${crop.pixelHeight} px'),
-                const SizedBox(height: 12),
-                FilledButton(
-                    onPressed: () => Navigator.pop(ctx, c),
-                    child: Text(l.finderDetails))
+                      '${c.crops.length == 1 ? l.cropEstimate : crop.outputName} · ${crop.pixelWidth} × ${crop.pixelHeight} px'),
               ]));
         }
 
@@ -802,7 +817,15 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                       ? null
                                       : Text(
                                           '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px'),
-                                  trailing: const Icon(Icons.unfold_more),
+                                  trailing: MediaQuery.textScalerOf(context)
+                                              .scale(14) >
+                                          18
+                                      ? const Icon(Icons.unfold_more)
+                                      : Text(l.studioAllSizes,
+                                          style: TextStyle(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary)),
                                   onTap: _busy ? null : _pickSpec),
                               const SizedBox(height: 12),
                               _quickSizes(tr),
@@ -810,7 +833,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                               Card(
                                   child: ListTile(
                                       key: const Key('finder-size'),
-                                      contentPadding: const EdgeInsets.all(16),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 16),
                                       leading: const Icon(Icons
                                           .photo_size_select_large_outlined),
                                       title: Text(_spec == null
@@ -819,7 +844,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                       subtitle: _spec == null
                                           ? Text(l.finderChooseSizeFirst)
                                           : Text(
-                                              '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px · ${_spec!.minFileKb}–${_spec!.maxFileKb == 0 ? "∞" : _spec!.maxFileKb} KB${_task!.outputs.length > 1 ? " + ${_task!.outputs.length - 1}" : ""}'),
+                                              '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px${_spec!.minFileKb == 0 ? (_spec!.maxFileKb == 0 ? '' : ' · ≤ ${_spec!.maxFileKb} KB') : ' · ${_spec!.minFileKb}–${_spec!.maxFileKb == 0 ? "∞" : _spec!.maxFileKb} KB'}${_task!.outputs.length > 1 ? " + ${_task!.outputs.length - 1}" : ""}'),
                                       trailing: _draft ||
                                               _task?.outputs.isEmpty == true
                                           ? const Icon(Icons.chevron_right)
@@ -982,8 +1007,10 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                             setState(() => _showAll = true)),
                                     IconButton(
                                         tooltip: l.finderSearch,
-                                        onPressed: () => setState(
-                                            () => _searching = !_searching),
+                                        onPressed: () => setState(() {
+                                              _searching = !_searching;
+                                              if (!_searching) _query = "";
+                                            }),
                                         icon: const Icon(Icons.search)),
                                     ChoiceChip(
                                         key: const Key('enhanced-toggle'),
@@ -1049,24 +1076,12 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                         labelText: l.finderSearch),
                                     onChanged: (v) =>
                                         setState(() => _query = v)),
-                              if (recommended.isEmpty && !_busy)
+                              if (visible.isEmpty && _query.isNotEmpty)
+                                Text(l.finderNoMatches)
+                              else if (recommended.isEmpty && !_busy)
                                 Text(l.finderNoRecommended,
                                     style:
                                         Theme.of(context).textTheme.bodySmall),
-                              if (!_busy)
-                                Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                        onPressed: () async {
-                                          try {
-                                            await s!.clear();
-                                          } catch (_) {
-                                            if (mounted) {
-                                              setState(() => _error = 'access');
-                                            }
-                                          }
-                                        },
-                                        child: Text(l.finderClear))),
                             ],
                           ]))),
                   SliverPadding(
@@ -1151,6 +1166,21 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                                       .bodySmall)),
                                         ])));
                           })),
+                  if (!_busy && all.isNotEmpty)
+                    SliverToBoxAdapter(
+                        child: Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                                onPressed: () async {
+                                  try {
+                                    await s!.clear();
+                                  } catch (_) {
+                                    if (mounted) {
+                                      setState(() => _error = 'access');
+                                    }
+                                  }
+                                },
+                                child: Text(l.finderClear)))),
                   SliverPadding(
                       padding: const EdgeInsets.all(16),
                       sliver: SliverToBoxAdapter(
