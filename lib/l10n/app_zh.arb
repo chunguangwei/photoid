@@ -314,7 +314,7 @@
   "taskRemoveOutput": "移除文件要求",
   "taskRequirementsChanged": "修改要求后，这份文件需重新制作。",
   "taskExport": "导出交付包 ZIP",
-  "taskExportHint": "完成各版本后，一次导出 JPEG、逐份 JSON 报告及可读交付清单。",
+  "taskExportHint": "ZIP 包含照片、检查报告和文件清单。",
   "taskReady": "已制作",
   "taskPending": "待制作",
   "taskBusy": "处理中…",
@@ -525,5 +525,14 @@
   "finderMore": "更多选项",
   "finderModelError": "未能完成排序，请换个描述或检查模型。",
   "finderPreviewChoice": "预览这张",
-  "cropEstimate": "预计裁剪"
+  "cropEstimate": "预计裁剪",
+  "setAdd": "添加尺寸",
+  "setRename": "修改文件名",
+  "setDetails": "备注与要求截图",
+  "setPreview": "查看成片",
+  "setEmpty": "先选尺寸，一张原图最多制作 5 份照片。",
+  "setExport": "打包导出 ZIP",
+  "setReady": "可打包导出",
+  "setNext": "继续制作",
+  "setReview": "检查文件"
 }

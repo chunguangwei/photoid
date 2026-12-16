@@ -745,7 +745,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get taskExport => '导出交付包 ZIP';
 
   @override
-  String get taskExportHint => '完成各版本后，一次导出 JPEG、逐份 JSON 报告及可读交付清单。';
+  String get taskExportHint => 'ZIP 包含照片、检查报告和文件清单。';
 
   @override
   String get taskReady => '已制作';
@@ -1391,4 +1391,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cropEstimate => '预计裁剪';
+
+  @override
+  String get setAdd => '添加尺寸';
+
+  @override
+  String get setRename => '修改文件名';
+
+  @override
+  String get setDetails => '备注与要求截图';
+
+  @override
+  String get setPreview => '查看成片';
+
+  @override
+  String get setEmpty => '先选尺寸，一张原图最多制作 5 份照片。';
+
+  @override
+  String get setExport => '打包导出 ZIP';
+
+  @override
+  String get setReady => '可打包导出';
+
+  @override
+  String get setNext => '继续制作';
+
+  @override
+  String get setReview => '检查文件';
 }

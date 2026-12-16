@@ -317,6 +317,25 @@ class ApplicationTaskStore {
     }
   }
 
+  // File paths use stable output IDs. Renaming must not invalidate a finished JPEG.
+  Future<ApplicationTask> renameOutput(
+          String id, String outputId, String name) =>
+      _serial(() async {
+        final task = await get(id);
+        _uniqueName(task, name, except: outputId);
+        if (!task.outputs.any((o) => o.id == outputId)) {
+          throw StateError('Missing output');
+        }
+        final data = task.toJson()
+          ..['outputs'] = [
+            for (final o in task.outputs)
+              if (o.id == outputId)
+                {...o.toJson(), 'fileName': name, 'revision': o.revision + 1}
+              else
+                o.toJson()
+          ];
+        return _write(ApplicationTask.fromJson(data));
+      });
   Future<ApplicationTask> updateOutput(
           String id, String outputId, PhotoSpec spec, String name) =>
       _serial(() async {
@@ -363,7 +382,9 @@ class ApplicationTaskStore {
       });
   Future<ApplicationTask> saveOutput(
           String id, String outputId, Uint8List bytes, PhotoSpec usedSpec,
-          {String? expectedRevision, bool allowDraftAdjustment = false}) =>
+          {String? fileName,
+          String? expectedRevision,
+          bool allowDraftAdjustment = false}) =>
       _serial(() async {
         final t = await get(id);
         final o = t.outputs.firstWhere((o) => o.id == outputId);
@@ -371,6 +392,7 @@ class ApplicationTaskStore {
             (expectedRevision != null && expectedRevision != t.tokenFor(o))) {
           throw StateError('Requirements or source changed');
         }
+        if (fileName != null) _uniqueName(t, fileName, except: outputId);
         final a = o.spec, b = usedSpec;
         final adjust = allowDraftAdjustment &&
             expectedRevision != null &&
@@ -402,7 +424,9 @@ class ApplicationTaskStore {
                   ...v.toJson(),
                   'ready': true,
                   if (adjust) 'spec': b.toJson(),
-                  if (adjust) 'revision': v.revision + 1
+                  if (fileName != null) 'fileName': fileName,
+                  if (adjust || (fileName != null && fileName != v.fileName))
+                    'revision': v.revision + 1
                 }
               else
                 v.toJson()

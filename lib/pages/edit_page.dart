@@ -22,10 +22,12 @@ class EditPage extends StatefulWidget {
       required this.sourcePath,
       required this.spec,
       this.flipHorizontal = false,
+      this.initialName,
       this.onDelivered,
       this.fixedRequirements = false});
 
-  final Future<void> Function(Uint8List, PhotoSpec)? onDelivered;
+  final Future<void> Function(Uint8List, PhotoSpec, String)? onDelivered;
+  final String? initialName;
   final bool fixedRequirements;
 
   final String sourcePath;
@@ -313,6 +315,7 @@ class _EditPageState extends State<EditPage> {
         builder: (_) => ResultPage(
             jpgBytes: jpg,
             spec: spec,
+            initialName: widget.initialName,
             onDelivered: widget.onDelivered,
             projectSource: widget.onDelivered == null ? r.originalBytes : null),
       ));

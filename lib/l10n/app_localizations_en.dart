@@ -776,7 +776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskExportHint =>
-      'Complete each version to export JPEGs, individual JSON reports and a readable checklist together.';
+      'The ZIP includes photos, check reports and a checklist.';
 
   @override
   String get taskReady => 'Prepared';
@@ -1482,4 +1482,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cropEstimate => 'Est. crop';
+
+  @override
+  String get setAdd => 'Add size';
+
+  @override
+  String get setRename => 'Rename file';
+
+  @override
+  String get setDetails => 'Notes and requirements';
+
+  @override
+  String get setPreview => 'View photo';
+
+  @override
+  String get setEmpty =>
+      'Choose a size to start. You can reuse one photo for up to five files.';
+
+  @override
+  String get setExport => 'Export ZIP';
+
+  @override
+  String get setReady => 'Ready to export';
+
+  @override
+  String get setNext => 'Continue';
+
+  @override
+  String get setReview => 'Check files';
 }

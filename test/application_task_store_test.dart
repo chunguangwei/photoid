@@ -23,6 +23,43 @@ void main() {
   });
   Uint8List jpeg() =>
       Uint8List.fromList(img.encodeJpg(img.Image(width: 100, height: 140)));
+  test(
+      'renaming prepared output preserves its JPEG, checks duplicates and rejects stale edits',
+      () async {
+    final t = await store.createFromSelection(
+        name: 'Set', source: jpeg(), spec: requirement(), firstOutput: jpeg());
+    final o = t.outputs.single;
+    final next = await store.renameOutput(t.id, o.id, 'main');
+    expect(next.complete, isTrue);
+    expect(next.outputs.single.fileName, 'main');
+    expect(await store.outputFile(next, next.outputs.single).readAsBytes(),
+        jpeg());
+    await expectLater(
+        store.saveOutput(t.id, o.id, jpeg(), o.spec,
+            expectedRevision: t.tokenFor(o)),
+        throwsStateError);
+    await store.addOutput(t.id, requirement(), 'copy');
+    await expectLater(
+        store.renameOutput(t.id, o.id, 'COPY'), throwsArgumentError);
+    expect((await store.get(t.id)).outputs.first.fileName, 'main');
+  });
+
+  test(
+      'saving from preview uses its chosen name without overwriting other files',
+      () async {
+    final t = await store.createFromSelection(
+        name: 'Set', source: jpeg(), spec: requirement());
+    await store.addOutput(t.id, requirement(), 'other');
+    final o = t.outputs.single;
+    await expectLater(
+        store.saveOutput(t.id, o.id, jpeg(), o.spec, fileName: 'OTHER'),
+        throwsArgumentError);
+    expect(await store.outputFile(t, o).exists(), isFalse);
+    final updated = await store.saveOutput(t.id, o.id, jpeg(), o.spec,
+        fileName: 'my_photo');
+    expect(updated.outputs.first.fileName, 'my_photo');
+    expect(updated.outputs.first.ready, isTrue);
+  });
   test('manual project commits its first JPEG with the source or nothing',
       () async {
     await expectLater(

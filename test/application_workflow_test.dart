@@ -47,6 +47,33 @@ void main() {
   tearDown(() async {
     await dir.delete(recursive: true);
   });
+  testWidgets(
+      'empty set selects size without naming step and guides user to original',
+      (tester) async {
+    final t = (await tester.runAsync(() => store.create(name: 'Set')))!;
+    await tester
+        .pumpWidget(host(ApplicationTaskPage(taskId: t.id, store: store)));
+    await settleFiles(tester);
+    final next = find.byKey(const Key('task-next'));
+    expect(find.descendant(of: next, matching: find.text('Add size')),
+        findsOneWidget);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('preset-one_inch')));
+    await settleFiles(tester);
+    final updated = (await tester.runAsync(() => store.get(t.id)))!;
+    expect(updated.outputs.single.fileName, 'photo_295x413');
+    expect(updated.complete, isFalse);
+    expect(
+        find.descendant(of: next, matching: find.byIcon(Icons.image_outlined)),
+        findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('more-${updated.outputs.single.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename file'), findsOneWidget);
+    expect(find.text('Edit requirements'), findsOneWidget);
+    expect(find.text('Remove file requirements'), findsOneWidget);
+  });
+
   testWidgets('create a named task and reopen it from local list',
       (tester) async {
     await tester.pumpWidget(host(ApplicationTasksPage(store: store)));
@@ -73,8 +100,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
-  testWidgets(
-      'Size shortcut still brings the specification list into view',
+  testWidgets('Size shortcut still brings the specification list into view',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(

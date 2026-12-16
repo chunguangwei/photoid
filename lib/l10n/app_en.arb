@@ -409,7 +409,7 @@
   "taskRemoveOutput": "Remove file requirements",
   "taskRequirementsChanged": "Changing requirements resets this completed file.",
   "taskExport": "Export delivery ZIP",
-  "taskExportHint": "Complete each version to export JPEGs, individual JSON reports and a readable checklist together.",
+  "taskExportHint": "The ZIP includes photos, check reports and a checklist.",
   "taskReady": "Prepared",
   "taskPending": "To prepare",
   "taskBusy": "Working…",
@@ -620,5 +620,14 @@
   "finderMore": "More options",
   "finderModelError": "Could not rank photos. Try a different description or check the model.",
   "finderPreviewChoice": "Preview",
-  "cropEstimate": "Est. crop"
+  "cropEstimate": "Est. crop",
+  "setAdd": "Add size",
+  "setRename": "Rename file",
+  "setDetails": "Notes and requirements",
+  "setPreview": "View photo",
+  "setEmpty": "Choose a size to start. You can reuse one photo for up to five files.",
+  "setExport": "Export ZIP",
+  "setReady": "Ready to export",
+  "setNext": "Continue",
+  "setReview": "Check files"
 }

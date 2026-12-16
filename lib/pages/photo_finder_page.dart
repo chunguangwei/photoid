@@ -434,10 +434,12 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
             builder: (_) => EditPage(
                 sourcePath: _store!.sourceFile(task).path,
                 spec: spec,
-                onDelivered: (bytes, deliveredSpec) async {
+                initialName: task.outputs.single.fileName,
+                onDelivered: (bytes, deliveredSpec, name) async {
                   await _store!.saveOutput(
                       task.id, task.outputs.single.id, bytes, deliveredSpec,
                       expectedRevision: task.tokenFor(task.outputs.single),
+                      fileName: name,
                       allowDraftAdjustment: true);
                 })));
     if (saved == true && mounted) {

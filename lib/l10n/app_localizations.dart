@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskExportHint.
   ///
   /// In en, this message translates to:
-  /// **'Complete each version to export JPEGs, individual JSON reports and a readable checklist together.'**
+  /// **'The ZIP includes photos, check reports and a checklist.'**
   String get taskExportHint;
 
   /// No description provided for @taskReady.
@@ -2743,6 +2743,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Est. crop'**
   String get cropEstimate;
+
+  /// No description provided for @setAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add size'**
+  String get setAdd;
+
+  /// No description provided for @setRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename file'**
+  String get setRename;
+
+  /// No description provided for @setDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and requirements'**
+  String get setDetails;
+
+  /// No description provided for @setPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get setPreview;
+
+  /// No description provided for @setEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size to start. You can reuse one photo for up to five files.'**
+  String get setEmpty;
+
+  /// No description provided for @setExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export ZIP'**
+  String get setExport;
+
+  /// No description provided for @setReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to export'**
+  String get setReady;
+
+  /// No description provided for @setNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setNext;
+
+  /// No description provided for @setReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check files'**
+  String get setReview;
 }
 
 class _AppLocalizationsDelegate

@@ -25,11 +25,13 @@ class ResultPage extends StatefulWidget {
       {super.key,
       required this.jpgBytes,
       required this.spec,
+      this.initialName,
       this.projectSource,
       this.onDelivered});
+  final String? initialName;
   final Uint8List? projectSource;
 
-  final Future<void> Function(Uint8List, PhotoSpec)? onDelivered;
+  final Future<void> Function(Uint8List, PhotoSpec, String)? onDelivered;
 
   final Uint8List jpgBytes;
   final PhotoSpec spec;
@@ -39,8 +41,8 @@ class ResultPage extends StatefulWidget {
 }
 
 class _ResultPageState extends State<ResultPage> {
-  final TextEditingController _nameController =
-      TextEditingController(text: _genFileName());
+  late final TextEditingController _nameController =
+      TextEditingController(text: widget.initialName ?? _genFileName());
 
   /// 默认文件名：时间戳+毫秒，连点「重新生成」也不会重名
   static String _genFileName() {
@@ -92,6 +94,7 @@ class _ResultPageState extends State<ResultPage> {
               name: name,
               source: widget.projectSource!,
               spec: widget.spec,
+              fileName: _nameController.text.trim(),
               firstOutput: widget.jpgBytes))
           .id;
       if (!mounted) return;
@@ -112,7 +115,8 @@ class _ResultPageState extends State<ResultPage> {
     if (_saving || widget.onDelivered == null) return;
     setState(() => _saving = true);
     try {
-      await widget.onDelivered!(widget.jpgBytes, widget.spec);
+      await widget.onDelivered!(
+          widget.jpgBytes, widget.spec, _nameController.text.trim());
       if (!mounted) return;
       final navigator = Navigator.of(context);
       navigator.pop();
