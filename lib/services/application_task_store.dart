@@ -141,11 +141,21 @@ class ApplicationTaskStore {
   Future<ApplicationTask> createFromSelection(
           {required String name,
           required Uint8List source,
+          String fileName = 'photo',
+          Uint8List? firstOutput,
           required PhotoSpec spec}) =>
       _serial(() async {
         _validateMetadata(name, '', '', '');
         _validateSpec(spec);
+        _validateName(fileName);
         await _validateImage(source);
+        if (firstOutput != null) {
+          final check =
+              await compute(inspectPhotoFileWorker, (firstOutput, spec));
+          if (!check.hardAllPass) {
+            throw StateError('File does not meet requirements');
+          }
+        }
         await _root.create(recursive: true);
         final id = _id(),
             stage = Directory(p.join(_root.path, '.selection_$id'));
@@ -158,10 +168,19 @@ class ApplicationTaskStore {
               hasSource: true,
               sourceRevision: 1,
               outputs: [
-                ApplicationOutput(id: _id(), spec: spec, fileName: 'photo')
+                ApplicationOutput(
+                    id: _id(),
+                    spec: spec,
+                    fileName: fileName,
+                    ready: firstOutput != null)
               ]);
           await _selectionAssetWriter(
               File(p.join(stage.path, 'source_1.image')), source);
+          if (firstOutput != null) {
+            await _selectionAssetWriter(
+                File(p.join(stage.path, '${task.outputs.single.id}.jpg')),
+                firstOutput);
+          }
           await File(p.join(stage.path, 'task.json'))
               .writeAsString(jsonEncode(task.toJson()), flush: true);
           await stage.rename(_dir(id).path);
@@ -344,7 +363,7 @@ class ApplicationTaskStore {
       });
   Future<ApplicationTask> saveOutput(
           String id, String outputId, Uint8List bytes, PhotoSpec usedSpec,
-          {String? expectedRevision}) =>
+          {String? expectedRevision, bool allowDraftAdjustment = false}) =>
       _serial(() async {
         final t = await get(id);
         final o = t.outputs.firstWhere((o) => o.id == outputId);
@@ -353,16 +372,24 @@ class ApplicationTaskStore {
           throw StateError('Requirements or source changed');
         }
         final a = o.spec, b = usedSpec;
+        final adjust = allowDraftAdjustment &&
+            expectedRevision != null &&
+            !o.ready &&
+            o.requirementSource == null &&
+            t.outputs.length == 1;
+        if (adjust) _validateSpec(b);
         if (a.pixelWidth != b.pixelWidth ||
             a.pixelHeight != b.pixelHeight ||
-            a.minFileKb != b.minFileKb ||
-            a.maxFileKb != b.maxFileKb ||
-            a.background.r != b.background.r ||
-            a.background.g != b.background.g ||
-            a.background.b != b.background.b) {
+            (!adjust &&
+                (a.minFileKb != b.minFileKb ||
+                    a.maxFileKb != b.maxFileKb ||
+                    a.background.r != b.background.r ||
+                    a.background.g != b.background.g ||
+                    a.background.b != b.background.b))) {
           throw StateError('Output no longer matches requirements');
         }
-        final check = await compute(inspectPhotoFileWorker, (bytes, o.spec));
+        final check =
+            await compute(inspectPhotoFileWorker, (bytes, adjust ? b : o.spec));
         if (!check.hardAllPass) {
           throw StateError('File does not meet requirements');
         }
@@ -370,7 +397,15 @@ class ApplicationTaskStore {
         final j = t.toJson()
           ..['outputs'] = [
             for (final v in t.outputs)
-              v.toJson()..['ready'] = (v.id == outputId ? true : v.ready)
+              if (v.id == outputId)
+                {
+                  ...v.toJson(),
+                  'ready': true,
+                  if (adjust) 'spec': b.toJson(),
+                  if (adjust) 'revision': v.revision + 1
+                }
+              else
+                v.toJson()
           ];
         return _write(ApplicationTask.fromJson(j));
       });

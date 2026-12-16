@@ -1412,4 +1412,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelRetry => 'Retry';
+
+  @override
+  String get studioTab => 'Studio';
+
+  @override
+  String get projectsTab => 'Projects';
+
+  @override
+  String get studioFind => 'Find a portrait in a batch of photos';
+
+  @override
+  String get studioStart => 'Find photos';
+
+  @override
+  String get studioManual => 'Pick photo';
+
+  @override
+  String get studioCheck => 'Check file';
+
+  @override
+  String get studioRecent => 'Recent projects';
+
+  @override
+  String get studioAll => 'View all';
+
+  @override
+  String get studioCompare => 'Compare';
+
+  @override
+  String get studioCompareHint => 'Select two photos to compare';
+
+  @override
+  String get studioResults => 'Photo shortlist';
+
+  @override
+  String get studioOutputs => 'Photo set';
+
+  @override
+  String get studioReady => 'Files ready';
+
+  @override
+  String get studioMore => 'Sizes and tools';
+
+  @override
+  String get studioSource => 'Where are your photos?';
+
+  @override
+  String get studioAllSizes => 'All sizes';
+
+  @override
+  String get studioSize => 'Size';
 }

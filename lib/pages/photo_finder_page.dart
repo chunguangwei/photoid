@@ -1,3 +1,7 @@
+import 'custom_spec_page.dart';
+import '../services/spec_library.dart';
+import 'application_task_page.dart';
+import 'requirements_import_page.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -22,7 +26,8 @@ enum PhotoFinderResult { used, manual }
 /// Choose one size, select a batch, tap a photo to prepare.
 /// Existing task callers retain their saved requirements and replacement guard.
 class PhotoFinderPage extends StatefulWidget {
-  const PhotoFinderPage({super.key, this.taskId, this.store, this.gateway, this.embeddingStore});
+  const PhotoFinderPage(
+      {super.key, this.taskId, this.store, this.gateway, this.embeddingStore});
   final String? taskId;
   final ApplicationTaskStore? store;
   final FinderGateway? gateway;
@@ -127,22 +132,25 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       final go = await showAdaptiveDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog.adaptive(
-                  title: Text(l.enhancedEnableTitle),
-                  content: Text(l.enhancedEnableBody),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(l.dialogCancel)),
-                    FilledButton(
-                        key: const Key('enhanced-download'),
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: Text(l.modelDownload))
-                  ])) ??
+                      title: Text(l.enhancedEnableTitle),
+                      content: Text(l.enhancedEnableBody),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(l.dialogCancel)),
+                        FilledButton(
+                            key: const Key('enhanced-download'),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(l.modelDownload))
+                      ])) ??
           false;
       if (!go) return;
       if (!mounted) return;
-      await Navigator.push(context, MaterialPageRoute(
-          builder: (_) => EmbeddingModelPage(store: widget.embeddingStore)));
+      await Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  EmbeddingModelPage(store: widget.embeddingStore)));
       if (!mounted) return;
       await _checkModel();
       if (_modelStatus != EmbeddingModelStatus.ready) return;
@@ -227,16 +235,34 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     super.dispose();
   }
 
-  Future<void> _pickSpec() async {
+  String? _importedName;
+  final _sizes = SpecLibrary.load();
+  Future<void> _pickSpec(
+      {PhotoSpec? quick, bool custom = false, bool screenshot = false}) async {
     if (_busy || _task == null || (!_draft && _task!.outputs.isNotEmpty)) {
       return;
     }
     setState(() => _selectingSize = true);
     try {
-      final spec = await Navigator.push<PhotoSpec>(
-          context,
-          MaterialPageRoute(
-              builder: (_) => PhotoSpecPickerPage(initialSpec: _spec)));
+      String? importedName;
+      if (screenshot) {
+        final file = await choosePhotoInput(context);
+        if (file == null || !mounted) return;
+        final result = await Navigator.push<RequirementImportResult>(
+            context,
+            MaterialPageRoute(
+                builder: (_) => RequirementsImportPage(imagePath: file.path)));
+        if (result == null || !mounted) return;
+        quick = result.spec;
+        if (!result.manual) importedName = result.fileName;
+      }
+      final spec = quick ??
+          await Navigator.push<PhotoSpec>(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => custom
+                      ? CustomSpecPage(returnSpec: true, initialSpec: _spec)
+                      : PhotoSpecPickerPage(initialSpec: _spec)));
       if (spec == null || !mounted) return;
       try {
         final task = _draft
@@ -253,12 +279,15 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
         _session!.updateOutputs(task.outputs);
         setState(() {
           _task = task;
+          _importedName = importedName;
           _invalid = false;
           _error = null;
         });
       } catch (_) {
         if (mounted) setState(() => _error = 'access');
       }
+    } catch (e) {
+      if (mounted) showPhotoActionError(context, e);
     } finally {
       if (mounted) setState(() => _selectingSize = false);
     }
@@ -323,6 +352,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     final spec = _spec!;
     final task = await _store!.createFromSelection(
         name: Tr.of(context).specName(spec),
+        fileName: _importedName ?? "photo",
         source: source is Uint8List ? source : Uint8List.fromList(source),
         spec: spec);
     if (!mounted) return;
@@ -330,18 +360,25 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
       _using = false;
       _processing = false;
     });
-    await Navigator.push(
+    final saved = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
             builder: (_) => EditPage(
                 sourcePath: _store!.sourceFile(task).path,
                 spec: spec,
-                fixedRequirements: true,
                 onDelivered: (bytes, deliveredSpec) async {
                   await _store!.saveOutput(
                       task.id, task.outputs.single.id, bytes, deliveredSpec,
-                      expectedRevision: task.tokenFor(task.outputs.single));
+                      expectedRevision: task.tokenFor(task.outputs.single),
+                      allowDraftAdjustment: true);
                 })));
+    if (saved == true && mounted) {
+      await Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  ApplicationTaskPage(taskId: task.id, store: _store)));
+    }
   }
 
   Future<void> _use(FinderCandidate c) async {
@@ -486,6 +523,163 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     if (use == true && mounted) await _use(c);
   }
 
+  Widget _quickSizes(Tr tr) => FutureBuilder<List<PhotoSpec>>(
+      future: _sizes,
+      builder: (context, data) {
+        final sizes = data.data ?? [];
+        if (sizes.isEmpty) return const SizedBox.shrink();
+        return LayoutBuilder(builder: (context, c) {
+          final two = MediaQuery.textScalerOf(context).scale(15) < 20 &&
+              c.maxWidth >= 280;
+          return Wrap(spacing: 10, runSpacing: 10, children: [
+            for (final id in const [
+              'one_inch',
+              'two_inch',
+              'one_inch_small',
+              'one_inch_large'
+            ])
+              for (final spec in sizes.where((s) => s.id == id))
+                SizedBox(
+                    width: two ? (c.maxWidth - 10) / 2 : c.maxWidth,
+                    child: Semantics(
+                        selected: _spec?.id == id,
+                        button: true,
+                        child: Card(
+                            color: _spec?.id == id
+                                ? Theme.of(context).colorScheme.primaryContainer
+                                : null,
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                                key: ValueKey('quick-$id'),
+                                onTap: _busy || _task == null
+                                    ? null
+                                    : () => _pickSpec(quick: spec),
+                                child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(children: [
+                                            Expanded(
+                                                child: Text(tr.specName(spec),
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .titleMedium)),
+                                            if (_spec?.id == id)
+                                              Icon(Icons.check_circle,
+                                                  size: 18,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary)
+                                          ]),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                              '${spec.pixelWidth} × ${spec.pixelHeight} px',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium)
+                                        ])))))),
+          ]);
+        });
+      });
+
+  Future<void> _compare(List<FinderCandidate> choices) async {
+    final l = AppLocalizations.of(context);
+    final chosen = await Navigator.push<FinderCandidate>(context,
+        MaterialPageRoute(builder: (ctx) {
+      var left = 0, right = 1;
+      return StatefulBuilder(builder: (ctx, refresh) {
+        Widget item(int index) {
+          final c = choices[index], a = c.analysis;
+          return Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                AspectRatio(
+                    aspectRatio: .78,
+                    child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: InteractiveViewer(
+                            child: Image.file(File(a.thumbnailPath),
+                                cacheWidth: 600,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) =>
+                                    const Icon(Icons.broken_image_outlined))))),
+                const SizedBox(height: 10),
+                Text(a.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(ctx).textTheme.titleMedium),
+                Text('${a.width} × ${a.height} px'),
+                for (final r in c.reasons) Text(_reason(r, l)),
+                for (final crop in c.crops)
+                  Text(
+                      '${crop.outputName} · ${crop.pixelWidth} × ${crop.pixelHeight} px'),
+                const SizedBox(height: 12),
+                FilledButton(
+                    onPressed: () => Navigator.pop(ctx, c),
+                    child: Text(l.finderDetails))
+              ]));
+        }
+
+        return Scaffold(
+            appBar: AppBar(title: Text(l.studioCompare)),
+            body: SafeArea(
+                child: ListView(padding: const EdgeInsets.all(16), children: [
+              Text(l.studioCompareHint),
+              const SizedBox(height: 12),
+              SizedBox(
+                  height: 84,
+                  child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: choices.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final a = choices[i].analysis;
+                        return Semantics(
+                            button: true,
+                            selected: i == left || i == right,
+                            label: a.name,
+                            child: InkWell(
+                                onTap: () => refresh(() {
+                                      if (i == left || i == right) {
+                                        final old = left;
+                                        left = right;
+                                        right = old;
+                                      } else {
+                                        left = right;
+                                        right = i;
+                                      }
+                                    }),
+                                child: Stack(children: [
+                                  Image.file(File(a.thumbnailPath),
+                                      width: 68,
+                                      height: 84,
+                                      cacheWidth: 160,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => const Icon(
+                                          Icons.broken_image_outlined)),
+                                  if (i == left || i == right)
+                                    CircleAvatar(
+                                        radius: 12,
+                                        child: Text(i == left ? '1' : '2'))
+                                ])));
+                      })),
+              const SizedBox(height: 20),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                item(left),
+                const SizedBox(width: 14),
+                item(right)
+              ]),
+              const SizedBox(height: 16),
+              Text(l.finderCropNote)
+            ])));
+      });
+    }));
+    if (mounted && chosen != null) await _preview(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), tr = Tr.of(context), s = _session;
@@ -511,11 +705,25 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
             : order[a.analysis.id]!.compareTo(order[b.analysis.id]!);
       });
     }
+    final comparable = all
+        .where((c) =>
+            c.analysis.thumbnailPath.isNotEmpty && c.analysis.skip == null)
+        .toList();
     final ready = _spec != null && !_busy;
     return PopScope(
         canPop: !_using,
         child: Scaffold(
-            appBar: AppBar(title: Text(l.finderTitle)),
+            appBar: AppBar(
+                title: Text(all.isEmpty ? l.finderTitle : l.studioResults),
+                actions: [
+                  if (comparable.length >= 2)
+                    TextButton(
+                        key: const Key('compare-photos'),
+                        onPressed: _busy || _ranking
+                            ? null
+                            : () => _compare(comparable),
+                        child: Text(l.studioCompare))
+                ]),
             body: SafeArea(
                 top: false,
                 child:
@@ -526,27 +734,72 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                            Text(l.finderSimpleIntro,
-                                style: Theme.of(context).textTheme.bodyLarge),
-                            const SizedBox(height: 16),
-                            Card(
-                                child: ListTile(
-                                    key: const Key('finder-size'),
-                                    contentPadding: const EdgeInsets.all(16),
-                                    leading: const Icon(
-                                        Icons.photo_size_select_large_outlined),
-                                    title: Text(_spec == null
-                                        ? l.finderChooseTarget
-                                        : tr.specName(_spec!)),
-                                    subtitle: _spec == null
-                                        ? Text(l.finderChooseSizeFirst)
-                                        : Text(
-                                            '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px · ${_spec!.minFileKb}–${_spec!.maxFileKb == 0 ? "∞" : _spec!.maxFileKb} KB${_task!.outputs.length > 1 ? " + ${_task!.outputs.length - 1}" : ""}'),
-                                    trailing:
-                                        _draft || _task?.outputs.isEmpty == true
-                                            ? const Icon(Icons.chevron_right)
-                                            : null,
-                                    onTap: _busy ? null : _pickSpec)),
+                            if (_draft && all.isEmpty) ...[
+                              Text(l.finderChooseTarget,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(fontWeight: FontWeight.bold)),
+                              Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton.icon(
+                                      key: const Key('finder-size'),
+                                      onPressed: _busy ? null : _pickSpec,
+                                      icon: const Icon(Icons.search),
+                                      label: Text(l.studioAllSizes))),
+                              _quickSizes(tr),
+                              const SizedBox(height: 8),
+                              if (_spec != null &&
+                                  !const [
+                                    'one_inch',
+                                    'two_inch',
+                                    'one_inch_small',
+                                    'one_inch_large'
+                                  ].contains(_spec!.id))
+                                ListTile(
+                                    leading: const Icon(Icons.check_circle),
+                                    title: Text(tr.specName(_spec!)),
+                                    subtitle: Text(
+                                        '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px')),
+                              Wrap(children: [
+                                TextButton.icon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _pickSpec(custom: true),
+                                    icon: const Icon(Icons.tune),
+                                    label: Text(l.finderCustomSize)),
+                                TextButton.icon(
+                                    onPressed: _busy || _task == null
+                                        ? null
+                                        : () => _pickSpec(screenshot: true),
+                                    icon: const Icon(
+                                        Icons.document_scanner_outlined),
+                                    label: Text(l.workflowExtract))
+                              ]),
+                              Text(
+                                  _spec == null
+                                      ? l.finderChooseSizeFirst
+                                      : l.studioSource,
+                                  style: Theme.of(context).textTheme.titleLarge)
+                            ] else
+                              Card(
+                                  child: ListTile(
+                                      key: const Key('finder-size'),
+                                      contentPadding: const EdgeInsets.all(16),
+                                      leading: const Icon(Icons
+                                          .photo_size_select_large_outlined),
+                                      title: Text(_spec == null
+                                          ? l.finderChooseTarget
+                                          : tr.specName(_spec!)),
+                                      subtitle: _spec == null
+                                          ? Text(l.finderChooseSizeFirst)
+                                          : Text(
+                                              '${_spec!.pixelWidth} × ${_spec!.pixelHeight} px · ${_spec!.minFileKb}–${_spec!.maxFileKb == 0 ? "∞" : _spec!.maxFileKb} KB${_task!.outputs.length > 1 ? " + ${_task!.outputs.length - 1}" : ""}'),
+                                      trailing: _draft ||
+                                              _task?.outputs.isEmpty == true
+                                          ? const Icon(Icons.chevron_right)
+                                          : null,
+                                      onTap: _busy ? null : _pickSpec)),
                             const SizedBox(height: 16),
                             if (_sourcesExpanded || all.isEmpty) ...[
                               FilledButton.icon(
@@ -572,14 +825,16 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                       setState(() => _sourcesExpanded = true),
                                   child: Text(
                                       '${l.finderChangePhotos} (${s!.total})')),
-                            TextButton.icon(
-                                key: const Key('finder-manual'),
-                                onPressed: _using ? null : _manual,
-                                icon: const Icon(
-                                    Icons.add_photo_alternate_outlined),
-                                label: Text(l.finderManual)),
-                            Text(l.finderShortPrivacy,
-                                style: Theme.of(context).textTheme.bodySmall),
+                            if (all.isEmpty || _sourcesExpanded) ...[
+                              TextButton.icon(
+                                  key: const Key('finder-manual'),
+                                  onPressed: _using ? null : _manual,
+                                  icon: const Icon(
+                                      Icons.add_photo_alternate_outlined),
+                                  label: Text(l.finderManual)),
+                              Text(l.finderShortPrivacy,
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ],
                             if (_sourcesExpanded || all.isEmpty)
                               ExpansionTile(
                                   tilePadding: EdgeInsets.zero,
@@ -638,13 +893,13 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                               Text(_error == 'changed'
                                   ? l.finderChanged
                                   : l.finderFailed),
-                            if (all.isEmpty && !_busy)
+                            if (all.isEmpty &&
+                                !_busy &&
+                                s?.hasSelection == true)
                               Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 24),
-                                  child: Text(s?.hasSelection == true
-                                      ? l.finderNoPhotos
-                                      : l.finderStartHint)),
+                                  child: Text(l.finderNoPhotos)),
                             if (all.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               Wrap(
@@ -677,8 +932,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                             size: 18),
                                         label: Text(l.enhancedTitle),
                                         selected: _enhancedOn,
-                                        onSelected:
-                                            _busy ? null : (_) => _toggleEnhanced()),
+                                        onSelected: _busy
+                                            ? null
+                                            : (_) => _toggleEnhanced()),
                                   ]),
                               if (_enhancedOn) ...[
                                 Padding(
@@ -692,8 +948,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                     decoration: InputDecoration(
                                         hintText: l.enhancedSearchHint,
                                         suffixIcon: IconButton(
-                                            onPressed:
-                                                _ranking ? null : _rank,
+                                            onPressed: _ranking ? null : _rank,
                                             icon: const Icon(
                                                 Icons.arrow_forward))),
                                     onChanged: (v) =>
@@ -703,29 +958,30 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                   ValueListenableBuilder<int>(
                                       valueListenable: _rankDone,
                                       builder: (ctx, done, _) => Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            Row(children: [
-                                              Expanded(
-                                                  child:
-                                                      LinearProgressIndicator(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: [
+                                                Row(children: [
+                                                  Expanded(
+                                                      child: LinearProgressIndicator(
                                                           value: _rankTotal == 0
                                                               ? null
                                                               : done /
                                                                   _rankTotal)),
-                                              const SizedBox(width: 8),
-                                              TextButton(
-                                                  onPressed: () =>
-                                                      _rankCancel = true,
-                                                  child: Text(l.enhancedStop)),
-                                            ]),
-                                            Text(l.enhancedSorting(done, _rankTotal),
-                                                style:
-                                                    Theme.of(context)
+                                                  const SizedBox(width: 8),
+                                                  TextButton(
+                                                      onPressed: () =>
+                                                          _rankCancel = true,
+                                                      child:
+                                                          Text(l.enhancedStop)),
+                                                ]),
+                                                Text(
+                                                    l.enhancedSorting(
+                                                        done, _rankTotal),
+                                                    style: Theme.of(context)
                                                         .textTheme
                                                         .bodySmall),
-                                          ])),
+                                              ])),
                               ],
                               if (_searching)
                                 TextField(
@@ -764,7 +1020,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                           : 2,
                                   crossAxisSpacing: 10,
                                   mainAxisSpacing: 10,
-                                  mainAxisExtent: 230),
+                                  mainAxisExtent: 185 +
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(48)),
                           itemCount: visible.length,
                           itemBuilder: (ctx, index) {
                             final c = visible[index], a = c.analysis;
@@ -806,13 +1064,25 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                                   const EdgeInsets.fromLTRB(
                                                       10, 0, 10, 10),
                                               child: Text(
-                                                  c.group ==
-                                                          FinderGroup.priority
-                                                      ? l.finderRecommend
+                                                  c.reasons.isNotEmpty &&
+                                                          c.group !=
+                                                              FinderGroup
+                                                                  .unknown &&
+                                                          c.group !=
+                                                              FinderGroup
+                                                                  .priority
+                                                      ? _reason(
+                                                          c.reasons.first, l)
                                                       : c.group ==
-                                                              FinderGroup.pixels
-                                                          ? l.finderPixels
-                                                          : l.finderManualGroup,
+                                                              FinderGroup
+                                                                  .priority
+                                                          ? l.finderRecommend
+                                                          : c.group ==
+                                                                  FinderGroup
+                                                                      .pixels
+                                                              ? l.finderPixels
+                                                              : l
+                                                                  .finderManualGroup,
                                                   maxLines: 2,
                                                   overflow:
                                                       TextOverflow.ellipsis,

@@ -1,3 +1,5 @@
+import 'result_page.dart';
+import '../widgets/photo_input.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
@@ -11,7 +13,9 @@ class DeliveryOverviewPage extends StatefulWidget {
       required this.taskId,
       required this.store,
       required this.onPrepare,
-      required this.onEdit});
+      required this.onEdit,
+      this.allowExport = false});
+  final bool allowExport;
   final String taskId;
   final ApplicationTaskStore store;
   final Future<void> Function(ApplicationOutput) onPrepare, onEdit;
@@ -62,7 +66,18 @@ class _DeliveryOverviewPageState extends State<DeliveryOverviewPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), tr = Tr.of(context);
+    final ready = _rows?.isNotEmpty == true &&
+        _rows!.every((r) => r.status == DeliveryStatus.passed);
     return Scaffold(
+        bottomNavigationBar: !ready || !widget.allowExport
+            ? null
+            : SafeArea(
+                minimum: const EdgeInsets.all(16),
+                child: FilledButton.icon(
+                    onPressed:
+                        _acting ? null : () => Navigator.pop(context, true),
+                    icon: const Icon(Icons.folder_zip_outlined),
+                    label: Text(l.taskExport))),
         appBar: AppBar(title: Text(l.workflowOverview), actions: [
           IconButton(
               onPressed: _acting ? null : _load,
@@ -74,6 +89,15 @@ class _DeliveryOverviewPageState extends State<DeliveryOverviewPage> {
             : _rows == null
                 ? const Center(child: CircularProgressIndicator())
                 : ListView(padding: const EdgeInsets.all(16), children: [
+                    if (ready) ...[
+                      const Icon(Icons.check_circle_rounded,
+                          size: 64, color: Color(0xff129877)),
+                      const SizedBox(height: 10),
+                      Text(l.studioReady,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall),
+                      const SizedBox(height: 12)
+                    ],
                     Text(l.checkScope),
                     const SizedBox(height: 16),
                     for (final row in _rows!)
@@ -143,6 +167,54 @@ class _DeliveryOverviewPageState extends State<DeliveryOverviewPage> {
                                             SelectableText(source.excerpt)
                                           ]),
                                     Wrap(spacing: 8, children: [
+                                      if (row.status == DeliveryStatus.passed)
+                                        TextButton.icon(
+                                            icon: const Icon(Icons.ios_share),
+                                            label: Text(l.resultTitle),
+                                            onPressed: _acting
+                                                ? null
+                                                : () => _act(() async {
+                                                      try {
+                                                        final task =
+                                                            await widget.store
+                                                                .get(widget
+                                                                    .taskId);
+                                                        final output = task
+                                                            .outputs
+                                                            .firstWhere((o) =>
+                                                                o.id ==
+                                                                    row.output
+                                                                        .id &&
+                                                                o.ready);
+                                                        final file = widget
+                                                            .store
+                                                            .outputFile(
+                                                                task, output);
+                                                        if (await file
+                                                                .length() >
+                                                            30 * 1024 * 1024) {
+                                                          throw ArgumentError();
+                                                        }
+                                                        final bytes = await file
+                                                            .readAsBytes();
+                                                        if (!context.mounted) {
+                                                          return;
+                                                        }
+                                                        await Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (_) => ResultPage(
+                                                                    jpgBytes:
+                                                                        bytes,
+                                                                    spec: output
+                                                                        .spec)));
+                                                      } catch (e) {
+                                                        if (context.mounted) {
+                                                          showPhotoActionError(
+                                                              context, e);
+                                                        }
+                                                      }
+                                                    })),
                                       TextButton(
                                           onPressed: _acting
                                               ? null

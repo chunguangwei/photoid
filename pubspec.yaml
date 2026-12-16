@@ -1,7 +1,7 @@
 name: photoid
 description: 智能证件照 - 本地照片准备与文件交付
 publish_to: 'none'
-version: 1.2.1+4057
+version: 2.0.0+4058
 
 environment:
   sdk: ^3.5.0
@@ -57,6 +57,7 @@ flutter:
     - assets/demo/wide.heic
     - assets/demo/requirements-zh.png
     - assets/demo/requirements.png
+    - assets/studio.png
     - assets/photo_specs.json
     - assets/models/hivision_modnet.onnx
 

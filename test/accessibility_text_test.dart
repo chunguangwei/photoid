@@ -47,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
       final l = AppLocalizations.of(tester.element(find.byType(HomePage)));
       for (final label in [
-        l.homeTakePhoto,
+        l.studioSize,
         l.homeChangeBg,
         l.homeChangeKb,
         l.homeMyAlbum

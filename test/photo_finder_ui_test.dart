@@ -50,7 +50,51 @@ class CandidateGateway implements FinderGateway {
   }
 }
 
+class PairGateway extends CandidateGateway {
+  PairGateway(super.path);
+  @override
+  Future<dynamic> call(String method, Map<String, dynamic> args) async {
+    final data = await super.call(method, args);
+    if (method == 'choosePhotos') {
+      data['entries']
+          .add({'id': 'two', 'name': 'next.jpg', 'relativePath': 'next.jpg'});
+      data['visited'] = 2;
+    } else if (method == 'analyze') {
+      return {...data as Map, 'thumbnailPath': path};
+    }
+    return data;
+  }
+}
+
 void main() {
+  testWidgets(
+      'quick size and compare keep the batch private until explicit adoption',
+      (tester) async {
+    final dir =
+        (await tester.runAsync(() => Directory.systemTemp.createTemp()))!;
+    addTearDown(() => dir.delete(recursive: true));
+    final store = ApplicationTaskStore(dir);
+    final gateway = PairGateway(File('assets/demo/portrait.jpg').absolute.path);
+    await tester
+        .pumpWidget(host(PhotoFinderPage(store: store, gateway: gateway)));
+    await settleFiles(tester);
+    await tester.tap(find.byKey(const ValueKey('quick-one_inch')));
+    await tester.pumpAndSettle();
+    final batch = find.byKey(const Key('finder-photos'));
+    await tester.ensureVisible(batch);
+    await tester.tap(batch);
+    final compare = find.byKey(const Key('compare-photos'));
+    await settleFiles(tester, until: compare);
+    await tester.tap(compare);
+    await tester.pumpAndSettle();
+    expect(find.text('Select two photos to compare'), findsOneWidget);
+    expect(find.text('next.jpg'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(gateway.calls, isNot(contains('materialize')));
+    expect((await tester.runAsync(() => store.list()))!, isEmpty);
+  });
+
   testWidgets(
       'finder manual action returns to existing Files Photos Camera chooser',
       (tester) async {

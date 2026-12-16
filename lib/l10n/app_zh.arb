@@ -502,5 +502,22 @@
   "modelAccessFailed": "暂时无法访问模型存储。请检查设备可用空间后重试。",
   "modelDeleteFailed": "未能删除模型，请重试。",
   "modelDownloadFailed": "下载中断。请检查网络和设备可用空间后重试。",
-  "modelRetry": "重试"
+  "modelRetry": "重试",
+  "studioTab": "工作室",
+  "projectsTab": "作品",
+  "studioFind": "从一批照片里挑出适合的原图",
+  "studioStart": "开始选片",
+  "studioManual": "手动选图",
+  "studioCheck": "查文件",
+  "studioRecent": "最近制作",
+  "studioAll": "全部",
+  "studioCompare": "对比",
+  "studioCompareHint": "选两张照片进行对比",
+  "studioResults": "选片结果",
+  "studioOutputs": "制作清单",
+  "studioReady": "文件已就绪",
+  "studioMore": "规格与工具",
+  "studioSource": "从哪里找？",
+  "studioAllSizes": "全部尺寸",
+  "studioSize": "选尺寸"
 }

@@ -597,5 +597,22 @@
   "modelAccessFailed": "Model storage is unavailable. Check your available device storage, then retry.",
   "modelDeleteFailed": "Could not delete the model. Please try again.",
   "modelDownloadFailed": "Download interrupted. Check your connection and available storage, then try again.",
-  "modelRetry": "Retry"
+  "modelRetry": "Retry",
+  "studioTab": "Studio",
+  "projectsTab": "Projects",
+  "studioFind": "Find a portrait in a batch of photos",
+  "studioStart": "Find photos",
+  "studioManual": "Pick photo",
+  "studioCheck": "Check file",
+  "studioRecent": "Recent projects",
+  "studioAll": "View all",
+  "studioCompare": "Compare",
+  "studioCompareHint": "Select two photos to compare",
+  "studioResults": "Photo shortlist",
+  "studioOutputs": "Photo set",
+  "studioReady": "Files ready",
+  "studioMore": "Sizes and tools",
+  "studioSource": "Where are your photos?",
+  "studioAllSizes": "All sizes",
+  "studioSize": "Size"
 }

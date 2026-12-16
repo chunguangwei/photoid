@@ -1,3 +1,5 @@
+import '../theme/app_theme.dart';
+import '../widgets/kb_range_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -235,34 +237,49 @@ class _EditPageState extends State<EditPage> {
   @override
   Widget build(BuildContext context) {
     final result = _result;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).editTitle),
-        actions: [
-          TextButton(
-            onPressed: (result == null || _exporting || _switchingBackground)
-                ? null
-                : _goResult,
-            child: _exporting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(AppLocalizations.of(context).saveAction,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        child: _error != null
-            ? _buildError()
-            : result == null
-                ? _buildProgress()
-                : _buildPreview(result),
-      ),
-    );
+    final l = AppLocalizations.of(context);
+    return Theme(
+        data: photoIdTheme(Brightness.dark),
+        child: Builder(
+            builder: (context) => Scaffold(
+                backgroundColor: const Color(0xff10131a),
+                appBar: AppBar(
+                    backgroundColor: const Color(0xff10131a),
+                    centerTitle: true,
+                    title: Text(l.editTitle),
+                    actions: [
+                      if (result != null)
+                        IconButton(
+                            tooltip:
+                                _showOriginal ? l.chipPreview : l.chipOriginal,
+                            isSelected: _showOriginal,
+                            icon: const Icon(Icons.compare_outlined),
+                            onPressed: () =>
+                                setState(() => _showOriginal = !_showOriginal))
+                    ]),
+                body: SafeArea(
+                    child: _error != null
+                        ? _buildError(context)
+                        : result == null
+                            ? _buildProgress(context)
+                            : _buildPreview(context, result)),
+                bottomNavigationBar: result == null || _error != null
+                    ? null
+                    : SafeArea(
+                        top: false,
+                        minimum: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                        child: FilledButton(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xff155be4),
+                                foregroundColor: Colors.white),
+                            onPressed: _exporting ||
+                                    _switchingBackground ||
+                                    _showOriginal
+                                ? null
+                                : _goResult,
+                            child: _exporting
+                                ? const CircularProgressIndicator()
+                                : Text(l.saveAction))))));
   }
 
   /// 生成最终交付 jpg（按当前裁剪框与效果强度）并进入检测/保存页。
@@ -296,7 +313,10 @@ class _EditPageState extends State<EditPage> {
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ResultPage(
-            jpgBytes: jpg, spec: spec, onDelivered: widget.onDelivered),
+            jpgBytes: jpg,
+            spec: spec,
+            onDelivered: widget.onDelivered,
+            projectSource: widget.onDelivered == null ? r.originalBytes : null),
       ));
     } catch (e) {
       if (mounted) {
@@ -309,10 +329,10 @@ class _EditPageState extends State<EditPage> {
   }
 
   /// 处理中页（照片卡 + 智能制作文案 + 进度 + 取消）
-  Widget _buildProgress() {
+  Widget _buildProgress(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -358,8 +378,8 @@ class _EditPageState extends State<EditPage> {
     );
   }
 
-  Widget _buildError() => Center(
-        child: Padding(
+  Widget _buildError(BuildContext context) => Center(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -382,9 +402,10 @@ class _EditPageState extends State<EditPage> {
         ),
       );
 
-  Widget _buildPreview(PipelineResult result) {
+  bool _effectsOpen = false;
+  Widget _buildPreview(BuildContext context, PipelineResult result) {
     final l = AppLocalizations.of(context);
-    final kb = result.jpgBytes.lengthInBytes / 1024;
+
     return Column(
       children: [
         Expanded(
@@ -421,89 +442,68 @@ class _EditPageState extends State<EditPage> {
             ),
           ),
         ),
-        if (!_showOriginal)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.crop_free,
-                    size: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(l.editZoomHint,
-                      style: Theme.of(context).textTheme.bodySmall),
-                ),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _editorKey.currentState?.reset(),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    child: Text(l.editCropReset,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ChoiceChip(
-                label: Text(l.chipPreview),
-                selected: !_showOriginal,
-                onSelected: (_) => setState(() => _showOriginal = false),
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: Text(l.chipOriginal),
-                selected: _showOriginal,
-                onSelected: (_) => setState(() => _showOriginal = true),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              Text(
-                  widget.fixedRequirements
-                      ? l.taskFixedRequirements
-                      : l.editSwitchBg,
-                  style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final bg in idPhotoBackgrounds)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: _bgSwatch(bg),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        _effectsBar(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          child: Text(
-            '${_spec.pixelWidth}×${_spec.pixelHeight}px · '
-            '${_bgLabel(_spec.background)} · '
-            '${kb.toStringAsFixed(0)}KB',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
+        ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * .36),
+            child: SingleChildScrollView(
+                child: Column(children: [
+              if (_showOriginal)
+                TextButton.icon(
+                    onPressed: () => setState(() => _showOriginal = false),
+                    icon: const Icon(Icons.visibility),
+                    label: Text(l.chipPreview))
+              else ...[
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                        '${_spec.pixelWidth} × ${_spec.pixelHeight} px · ${_bgLabel(_spec.background)}',
+                        textAlign: TextAlign.center)),
+                if (_effectsOpen)
+                  _effectsBar()
+                else if (widget.fixedRequirements)
+                  Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(l.taskFixedRequirements,
+                          textAlign: TextAlign.center))
+                else
+                  SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(children: [
+                        for (final bg in idPhotoBackgrounds)
+                          Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 6),
+                              child: _bgSwatch(bg))
+                      ])),
+                Wrap(alignment: WrapAlignment.center, children: [
+                  TextButton.icon(
+                      onPressed: () => _editorKey.currentState?.reset(),
+                      icon: const Icon(Icons.crop),
+                      label: Text(l.editCropReset)),
+                  TextButton.icon(
+                      onPressed: () =>
+                          setState(() => _effectsOpen = !_effectsOpen),
+                      icon: Icon(_effectsOpen ? Icons.expand_less : Icons.tune),
+                      label: Text('${l.beautyLabel} · ${l.clarityLabel}')),
+                  if (!widget.fixedRequirements)
+                    TextButton(
+                        onPressed: _exporting
+                            ? null
+                            : () async {
+                                final spec =
+                                    await chooseKbRange(context, _spec);
+                                if (mounted && spec != null) {
+                                  setState(() => _spec = _spec.copyWith(
+                                      minFileKb: spec.minFileKb,
+                                      maxFileKb: spec.maxFileKb));
+                                }
+                              },
+                        child: Text(
+                            '${_spec.minFileKb}–${_spec.maxFileKb == 0 ? "∞" : _spec.maxFileKb} KB'))
+                ]),
+                Text(l.editZoomHint, textAlign: TextAlign.center)
+              ]
+            ])))
       ],
     );
   }
@@ -513,7 +513,9 @@ class _EditPageState extends State<EditPage> {
   /// 拆成两条是因为它们解决的是两类问题：前者针对人脸（磨皮/去皱/匀肤/
   /// 轻度瘦脸），后者针对整图观感（锐度/通透度）。混在一个滑杆里
   /// 必然互相拖累——想要皮肤更干净就会连带把整图糊掉。
-  Widget _effectsBar() {
+  Widget _effectsBar() =>
+      Builder(builder: (context) => _effectControls(context));
+  Widget _effectControls(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -543,35 +545,40 @@ class _EditPageState extends State<EditPage> {
     required double value,
     required ValueChanged<double> onChanged,
   }) {
-    return Row(
-      children: [
-        Icon(icon,
-            size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        const SizedBox(width: 6),
-        SizedBox(
-          width: 52,
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        Expanded(
-          child: Slider(
-            value: value,
-            divisions: 20,
-            // 拖动中只更新数字（不触发重算），松手后防抖再进 isolate
-            onChanged: onChanged,
-            onChangeEnd: (_) => _scheduleEffects(),
-          ),
-        ),
-        SizedBox(
-          width: 40,
-          child: Text('${(value * 100).round()}%',
-              style: Theme.of(context).textTheme.bodySmall),
-        ),
-      ],
-    );
+    return Builder(
+        builder: (context) => Row(
+              children: [
+                Icon(icon,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                SizedBox(
+                  width: 52,
+                  child:
+                      Text(label, style: Theme.of(context).textTheme.bodySmall),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: value,
+                    divisions: 20,
+                    // 拖动中只更新数字（不触发重算），松手后防抖再进 isolate
+                    onChanged: onChanged,
+                    onChangeEnd: (_) => _scheduleEffects(),
+                  ),
+                ),
+                SizedBox(
+                  width: 40,
+                  child: Text('${(value * 100).round()}%',
+                      style: Theme.of(context).textTheme.bodySmall),
+                ),
+              ],
+            ));
   }
 
   /// 色块选底（对标行业交互：圆角色块 + 选中描边✓ + 名称）
-  Widget _bgSwatch(SpecBackground bg) {
+  Widget _bgSwatch(SpecBackground bg) =>
+      Builder(builder: (context) => _swatch(context, bg));
+  Widget _swatch(BuildContext context, SpecBackground bg) {
     final selected = bg.name == _spec.background.name;
     return GestureDetector(
       onTap: widget.fixedRequirements ||
@@ -586,7 +593,7 @@ class _EditPageState extends State<EditPage> {
             height: 48,
             decoration: BoxDecoration(
               color: Color.fromARGB(255, bg.r, bg.g, bg.b),
-              borderRadius: BorderRadius.circular(8),
+              shape: BoxShape.circle,
               border: Border.all(
                 color: selected
                     ? Theme.of(context).colorScheme.primary

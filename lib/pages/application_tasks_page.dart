@@ -1,3 +1,4 @@
+import 'my_album_page.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/application_task.dart';
@@ -7,9 +8,10 @@ import '../widgets/photo_input.dart';
 import 'application_task_page.dart';
 
 class ApplicationTasksPage extends StatefulWidget {
-  const ApplicationTasksPage({super.key, this.store, this.findPhotos = false});
+  const ApplicationTasksPage(
+      {super.key, this.store, this.embedded = false, this.findPhotos = false});
   final ApplicationTaskStore? store;
-  final bool findPhotos;
+  final bool findPhotos, embedded;
   @override
   State<ApplicationTasksPage> createState() => _ApplicationTasksPageState();
 }
@@ -104,7 +106,19 @@ class _ApplicationTasksPageState extends State<ApplicationTasksPage> {
     final l = AppLocalizations.of(context);
     return Scaffold(
         appBar: AppBar(
-            title: Text(widget.findPhotos ? l.finderTitle : l.tasksTitle)),
+            title: Text(widget.embedded
+                ? l.projectsTab
+                : widget.findPhotos
+                    ? l.finderTitle
+                    : l.tasksTitle),
+            actions: [
+              if (widget.embedded)
+                IconButton(
+                    onPressed: () => Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => const MyAlbumPage())),
+                    tooltip: l.homeMyAlbum,
+                    icon: const Icon(Icons.collections_outlined))
+            ]),
         floatingActionButton: FloatingActionButton.extended(
             key: const Key('new-task'),
             onPressed: _creating || _store == null ? null : _create,
@@ -154,8 +168,7 @@ class _ApplicationTasksPageState extends State<ApplicationTasksPage> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                                key: Key(
-                                                    'task-delete-${t.id}'),
+                                                key: Key('task-delete-${t.id}'),
                                                 tooltip: l.taskDelete,
                                                 onPressed: () =>
                                                     _confirmDelete(t),

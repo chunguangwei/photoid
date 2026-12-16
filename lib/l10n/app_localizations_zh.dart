@@ -1322,4 +1322,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelRetry => '重试';
+
+  @override
+  String get studioTab => '工作室';
+
+  @override
+  String get projectsTab => '作品';
+
+  @override
+  String get studioFind => '从一批照片里挑出适合的原图';
+
+  @override
+  String get studioStart => '开始选片';
+
+  @override
+  String get studioManual => '手动选图';
+
+  @override
+  String get studioCheck => '查文件';
+
+  @override
+  String get studioRecent => '最近制作';
+
+  @override
+  String get studioAll => '全部';
+
+  @override
+  String get studioCompare => '对比';
+
+  @override
+  String get studioCompareHint => '选两张照片进行对比';
+
+  @override
+  String get studioResults => '选片结果';
+
+  @override
+  String get studioOutputs => '制作清单';
+
+  @override
+  String get studioReady => '文件已就绪';
+
+  @override
+  String get studioMore => '规格与工具';
+
+  @override
+  String get studioSource => '从哪里找？';
+
+  @override
+  String get studioAllSizes => '全部尺寸';
+
+  @override
+  String get studioSize => '选尺寸';
 }

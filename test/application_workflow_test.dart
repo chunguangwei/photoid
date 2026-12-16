@@ -74,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-      'existing ID Photo action still brings the specification list into view',
+      'Size shortcut still brings the specification list into view',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
@@ -85,7 +85,7 @@ void main() {
         buildSignature: '');
     await tester.pumpWidget(host(const HomePage()));
     await tester.pumpAndSettle();
-    final action = find.text('ID Photo');
+    final action = find.text('Size');
     await tester.ensureVisible(action);
     await tester.pumpAndSettle();
     await tester.tap(action);

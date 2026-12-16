@@ -2605,6 +2605,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get modelRetry;
+
+  /// No description provided for @studioTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get studioTab;
+
+  /// No description provided for @projectsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projectsTab;
+
+  /// No description provided for @studioFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a portrait in a batch of photos'**
+  String get studioFind;
+
+  /// No description provided for @studioStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Find photos'**
+  String get studioStart;
+
+  /// No description provided for @studioManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photo'**
+  String get studioManual;
+
+  /// No description provided for @studioCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check file'**
+  String get studioCheck;
+
+  /// No description provided for @studioRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent projects'**
+  String get studioRecent;
+
+  /// No description provided for @studioAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get studioAll;
+
+  /// No description provided for @studioCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get studioCompare;
+
+  /// No description provided for @studioCompareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select two photos to compare'**
+  String get studioCompareHint;
+
+  /// No description provided for @studioResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo shortlist'**
+  String get studioResults;
+
+  /// No description provided for @studioOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo set'**
+  String get studioOutputs;
+
+  /// No description provided for @studioReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ready'**
+  String get studioReady;
+
+  /// No description provided for @studioMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes and tools'**
+  String get studioMore;
+
+  /// No description provided for @studioSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are your photos?'**
+  String get studioSource;
+
+  /// No description provided for @studioAllSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'All sizes'**
+  String get studioAllSizes;
+
+  /// No description provided for @studioSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get studioSize;
 }
 
 class _AppLocalizationsDelegate

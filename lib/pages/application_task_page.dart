@@ -121,10 +121,17 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
       return;
     }
     if (!mounted) return;
+    final XFile? selected;
+    try {
+      selected = await choosePhotoInput(context, allowCamera: !evidence);
+    } catch (e) {
+      if (mounted) showPhotoActionError(context, e);
+      return;
+    }
+    final input = selected;
+    if (input == null || !mounted) return;
     await _act(() async {
-      final selected = await choosePhotoInput(context, allowCamera: !evidence);
-      if (selected == null || !mounted) return;
-      final bytes = await readBoundedPhoto(selected);
+      final bytes = await readBoundedPhoto(input);
       if (evidence) {
         await _store!.setEvidence(widget.taskId, bytes);
       } else {
@@ -179,6 +186,10 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                       await _store!.saveOutput(
                           snapshot.id, output.id, bytes, spec,
                           expectedRevision: snapshot.tokenFor(output));
+                      await ResizeImage(
+                              FileImage(_store!.outputFile(snapshot, output)),
+                              width: 220)
+                          .evict();
                     },
                   )));
     });
@@ -245,15 +256,17 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
   }
 
   Future<void> _overview() async {
-    await Navigator.push(
+    final export = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
             builder: (_) => DeliveryOverviewPage(
                 taskId: widget.taskId,
                 store: _store!,
                 onPrepare: _prepare,
-                onEdit: (o) => _requirement(existing: o))));
+                onEdit: (o) => _requirement(existing: o),
+                allowExport: true)));
     if (mounted) await _load();
+    if (mounted && export == true && _task?.complete == true) await _export();
   }
 
   Future<void> _export() async {
@@ -304,12 +317,191 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
     });
   }
 
+  Widget _outputCard(ApplicationTask task, ApplicationOutput output,
+      AppLocalizations l, Tr tr) {
+    final spec = output.spec;
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  InkWell(
+                      onTap: _busy || !task.hasSource
+                          ? null
+                          : () => _prepare(output),
+                      child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(children: [
+                            if (output.ready) ...[
+                              ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.file(
+                                      _store!.outputFile(task, output),
+                                      width: 74,
+                                      height: 102,
+                                      cacheWidth: 220,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, __, ___) => const Icon(
+                                          Icons.broken_image_outlined))),
+                              const SizedBox(width: 14)
+                            ],
+                            Expanded(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                  Text(
+                                      '${tr.specName(spec)} · ${tr.bgName(spec.background)}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium),
+                                  const SizedBox(height: 4),
+                                  Text('${output.fileName}.jpg',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis),
+                                  Text(
+                                      '${spec.pixelWidth} × ${spec.pixelHeight} px · ${spec.minFileKb}–${spec.maxFileKb == 0 ? "∞" : spec.maxFileKb} KB',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                  const SizedBox(height: 6),
+                                  Row(children: [
+                                    Icon(
+                                        output.ready
+                                            ? Icons.check_circle_outline
+                                            : Icons.pending_outlined,
+                                        size: 18,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                        child: Text(output.ready
+                                            ? l.taskReady
+                                            : l.taskPending))
+                                  ])
+                                ])),
+                            const Icon(Icons.chevron_right)
+                          ]))),
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Wrap(spacing: 6, children: [
+                        TextButton(
+                            onPressed: _busy || !task.hasSource
+                                ? null
+                                : () => _prepare(output),
+                            child: Text(
+                                output.ready ? l.taskRedo : l.taskPrepare)),
+                        if (output.requirementSource != null)
+                          TextButton(
+                              onPressed:
+                                  _busy ? null : () => _reconfirm(output),
+                              child: Text(output.requirementSource!.confirmed
+                                  ? l.workflowConfirmed
+                                  : l.workflowStale)),
+                        TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _requirement(existing: output),
+                            child: Text(l.taskEditRequirement)),
+                        if (output.ready)
+                          TextButton(
+                              onPressed: _busy ? null : () => _inspect(output),
+                              child: Text(l.resultTitle)),
+                        IconButton(
+                            tooltip: l.taskRemoveOutput,
+                            onPressed: _busy
+                                ? null
+                                : () async {
+                                    if (await _confirm(l.taskRemoveOutput,
+                                            l.taskRemoveConfirm) &&
+                                        mounted) {
+                                      await _act(() async {
+                                        await _store!.removeOutput(
+                                            widget.taskId, output.id);
+                                      });
+                                    }
+                                  },
+                            icon: const Icon(Icons.delete_outline))
+                      ]))
+                ])));
+  }
+
+  List<Widget> _inputs(ApplicationTask task, AppLocalizations l) => [
+        Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.taskEvidence,
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (task.hasEvidence)
+                        TextButton.icon(
+                            icon: const Icon(Icons.image_outlined),
+                            label: Text(l.taskViewEvidence),
+                            onPressed: () => showDialog<void>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                    content: Image.file(
+                                        _store!.evidenceFile(task),
+                                        cacheWidth: 1000,
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (_, __, ___) =>
+                                            Text(l.taskActionFailed))))),
+                      OutlinedButton.icon(
+                          onPressed:
+                              _busy ? null : () => _source(evidence: true),
+                          icon: const Icon(Icons.attach_file),
+                          label: Text(l.taskAttachEvidence)),
+                      TextButton.icon(
+                          onPressed: _busy || task.outputs.length >= 5
+                              ? null
+                              : _importRequirements,
+                          icon: const Icon(Icons.document_scanner_outlined),
+                          label: Text(l.workflowExtract)),
+                    ]))),
+        const SizedBox(height: 16),
+        Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.taskOriginal,
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 12),
+                      if (task.hasSource) ...[
+                        Image.file(_store!.sourceFile(task),
+                            height: 170,
+                            cacheWidth: 500,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) =>
+                                Text(l.taskInvalidFile)),
+                        const SizedBox(height: 12)
+                      ],
+                      OutlinedButton.icon(
+                          onPressed: _busy ? null : () => _source(),
+                          icon: const Icon(Icons.add_photo_alternate_outlined),
+                          label: Text(task.hasSource
+                              ? l.taskReplaceSource
+                              : l.taskChooseSource)),
+                      if (!task.hasSource)
+                        Text(l.taskNoSource,
+                            style: Theme.of(context).textTheme.bodySmall),
+                    ]))),
+        const SizedBox(height: 24),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), tr = Tr.of(context);
     final task = _task;
     return Scaffold(
-        appBar: AppBar(title: Text(l.tasksTitle), actions: [
+        appBar: AppBar(title: Text(l.studioOutputs), actions: [
           if (task != null) ...[
             IconButton(
                 onPressed: _busy ? null : _metadata,
@@ -352,93 +544,20 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                           Text('${l.taskVerifiedDate}: ${task.verifiedDate}'),
                           const SizedBox(height: 12)
                         ],
-                        Card(
-                            child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(l.taskEvidence,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium),
-                                      const SizedBox(height: 8),
-                                      if (task.hasEvidence)
-                                        TextButton.icon(
-                                            icon: const Icon(
-                                                Icons.image_outlined),
-                                            label: Text(l.taskViewEvidence),
-                                            onPressed: () => showDialog<void>(
-                                                context: context,
-                                                builder: (ctx) => AlertDialog(
-                                                    content: Image.file(
-                                                        _store!
-                                                            .evidenceFile(task),
-                                                        cacheWidth: 1000,
-                                                        fit: BoxFit.contain,
-                                                        errorBuilder: (_, __,
-                                                                ___) =>
-                                                            Text(l
-                                                                .taskActionFailed))))),
-                                      OutlinedButton.icon(
-                                          onPressed: _busy
-                                              ? null
-                                              : () => _source(evidence: true),
-                                          icon: const Icon(Icons.attach_file),
-                                          label: Text(l.taskAttachEvidence)),
-                                      TextButton.icon(
-                                          onPressed:
-                                              _busy || task.outputs.length >= 5
-                                                  ? null
-                                                  : _importRequirements,
-                                          icon: const Icon(
-                                              Icons.document_scanner_outlined),
-                                          label: Text(l.workflowExtract)),
-                                    ]))),
-                        const SizedBox(height: 16),
-                        Card(
-                            child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(l.taskOriginal,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium),
-                                      const SizedBox(height: 12),
-                                      if (task.hasSource) ...[
-                                        Image.file(_store!.sourceFile(task),
-                                            height: 170,
-                                            cacheWidth: 500,
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, __, ___) =>
-                                                Text(l.taskInvalidFile)),
-                                        const SizedBox(height: 12)
-                                      ],
-                                      OutlinedButton.icon(
-                                          onPressed:
-                                              _busy ? null : () => _source(),
-                                          icon: const Icon(Icons
-                                              .add_photo_alternate_outlined),
-                                          label: Text(task.hasSource
-                                              ? l.taskReplaceSource
-                                              : l.taskChooseSource)),
-                                      TextButton.icon(
-                                          key: const Key('task-photo-finder'),
-                                          onPressed: _busy ? null : _findPhoto,
-                                          icon: const Icon(
-                                              Icons.image_search_outlined),
-                                          label: Text(l.finderTitle)),
-                                      if (!task.hasSource)
-                                        Text(l.taskNoSource,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall),
-                                    ]))),
-                        const SizedBox(height: 24),
+                        if (task.hasSource)
+                          ExpansionTile(
+                              title: Text(l.taskOriginal),
+                              subtitle: Text(l.taskEvidence),
+                              leading: const Icon(Icons.photo_library_outlined),
+                              children: _inputs(task, l))
+                        else ...[
+                          ..._inputs(task, l),
+                        ],
+                        TextButton.icon(
+                            key: const Key('task-photo-finder'),
+                            onPressed: _busy ? null : _findPhoto,
+                            icon: const Icon(Icons.image_search_outlined),
+                            label: Text(l.finderTitle)),
                         Text(l.taskOutputs,
                             style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 8),
@@ -450,96 +569,7 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                               padding: const EdgeInsets.only(bottom: 16),
                               child: Text(l.taskNoOutputs)),
                         for (final output in task.outputs)
-                          Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Card(
-                                  child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            Text('${output.fileName}.jpg',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium),
-                                            const SizedBox(height: 6),
-                                            Text(
-                                                '${output.spec.name}\n${output.spec.pixelWidth} × ${output.spec.pixelHeight} px · ${output.spec.minFileKb}–${output.spec.maxFileKb == 0 ? "∞" : output.spec.maxFileKb} KB · ${tr.bgName(output.spec.background)}'),
-                                            const SizedBox(height: 8),
-                                            Row(children: [
-                                              Icon(
-                                                  output.ready
-                                                      ? Icons
-                                                          .check_circle_outline
-                                                      : Icons.pending_outlined,
-                                                  size: 18),
-                                              const SizedBox(width: 6),
-                                              Text(output.ready
-                                                  ? l.taskReady
-                                                  : l.taskPending)
-                                            ]),
-                                            const SizedBox(height: 12),
-                                            FilledButton.tonalIcon(
-                                                onPressed: _busy ||
-                                                        !task.hasSource
-                                                    ? null
-                                                    : () => _prepare(output),
-                                                icon: const Icon(Icons.crop),
-                                                label: Text(output.ready
-                                                    ? l.taskRedo
-                                                    : l.taskPrepare)),
-                                            if (output.requirementSource !=
-                                                null)
-                                              TextButton(
-                                                  onPressed: _busy
-                                                      ? null
-                                                      : () =>
-                                                          _reconfirm(output),
-                                                  child: Text(output
-                                                          .requirementSource!
-                                                          .confirmed
-                                                      ? l.workflowConfirmed
-                                                      : l.workflowStale)),
-                                            Wrap(spacing: 8, children: [
-                                              TextButton(
-                                                  onPressed: _busy
-                                                      ? null
-                                                      : () => _requirement(
-                                                          existing: output),
-                                                  child: Text(
-                                                      l.taskEditRequirement)),
-                                              if (output.ready)
-                                                TextButton(
-                                                    onPressed: _busy
-                                                        ? null
-                                                        : () =>
-                                                            _inspect(output),
-                                                    child: Text(l.resultTitle)),
-                                              IconButton(
-                                                  tooltip: l.taskRemoveOutput,
-                                                  onPressed: _busy
-                                                      ? null
-                                                      : () async {
-                                                          if (await _confirm(
-                                                                  l.taskRemoveOutput,
-                                                                  l.taskRemoveConfirm) &&
-                                                              mounted) {
-                                                            await _act(
-                                                                () async {
-                                                              await _store!
-                                                                  .removeOutput(
-                                                                      widget
-                                                                          .taskId,
-                                                                      output
-                                                                          .id);
-                                                            });
-                                                          }
-                                                        },
-                                                  icon: const Icon(
-                                                      Icons.delete_outline))
-                                            ]),
-                                          ])))),
+                          _outputCard(task, output, l, tr),
                         OutlinedButton.icon(
                             key: const Key('add-output'),
                             onPressed: _busy || task.outputs.length >= 5

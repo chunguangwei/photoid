@@ -7,9 +7,9 @@ ThemeData photoIdTheme(Brightness brightness) {
     seedColor: const Color(0xFF2868CC),
     brightness: brightness,
   ).copyWith(
-    primary: dark ? const Color(0xFF9EC5FF) : const Color(0xFF215FBF),
+    primary: dark ? const Color(0xFF9EC5FF) : const Color(0xFF155BE4),
     onPrimary: dark ? const Color(0xFF0B2C58) : Colors.white,
-    surface: dark ? const Color(0xFF111A28) : const Color(0xFFF4F7FB),
+    surface: dark ? const Color(0xFF111A28) : const Color(0xFFF4F7FC),
   );
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
   final text = base.textTheme.copyWith(

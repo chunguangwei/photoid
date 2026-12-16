@@ -23,6 +23,46 @@ void main() {
   });
   Uint8List jpeg() =>
       Uint8List.fromList(img.encodeJpg(img.Image(width: 100, height: 140)));
+  test('manual project commits its first JPEG with the source or nothing',
+      () async {
+    await expectLater(
+        store.createFromSelection(
+            name: 'Manual',
+            source: jpeg(),
+            spec: requirement(),
+            firstOutput: Uint8List.fromList(
+                img.encodeJpg(img.Image(width: 120, height: 140)))),
+        throwsStateError);
+    expect(await store.list(), isEmpty);
+    final t = await store.createFromSelection(
+        name: 'Manual',
+        source: jpeg(),
+        spec: requirement(),
+        firstOutput: jpeg());
+    expect((await store.get(t.id)).complete, isTrue);
+    expect(await store.outputFile(t, t.outputs.single).readAsBytes(), jpeg());
+  });
+  test('draft adopts chosen KB and background once, preserving fixed outputs',
+      () async {
+    final t = await store.createFromSelection(
+        name: 'Draft', source: jpeg(), spec: requirement());
+    final o = t.outputs.single;
+    final changed =
+        o.spec.copyWith(maxFileKb: 90, background: idPhotoBackgrounds.last);
+    await expectLater(
+        store.saveOutput(t.id, o.id, jpeg(), changed,
+            expectedRevision: t.tokenFor(o)),
+        throwsStateError);
+    final saved = await store.saveOutput(t.id, o.id, jpeg(), changed,
+        expectedRevision: t.tokenFor(o), allowDraftAdjustment: true);
+    expect(saved.outputs.single.spec.toJson(), changed.toJson());
+    expect(saved.complete, isTrue);
+    await expectLater(
+        store.saveOutput(t.id, o.id, jpeg(), o.spec,
+            expectedRevision: saved.tokenFor(saved.outputs.single),
+            allowDraftAdjustment: true),
+        throwsStateError);
+  });
   test('every bundled size can create and reopen a source-backed record',
       () async {
     final specs = await SpecLibrary.load();

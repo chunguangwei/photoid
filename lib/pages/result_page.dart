@@ -1,3 +1,5 @@
+import '../services/application_task_store.dart';
+import 'application_task_page.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -23,7 +25,9 @@ class ResultPage extends StatefulWidget {
       {super.key,
       required this.jpgBytes,
       required this.spec,
+      this.projectSource,
       this.onDelivered});
+  final Uint8List? projectSource;
 
   final Future<void> Function(Uint8List, PhotoSpec)? onDelivered;
 
@@ -77,6 +81,33 @@ class _ResultPageState extends State<ResultPage> {
     super.dispose();
   }
 
+  String? _projectId;
+  Future<void> _project() async {
+    if (_saving || widget.projectSource == null) return;
+    setState(() => _saving = true);
+    try {
+      final name = Tr.of(context).specName(widget.spec);
+      final store = await ApplicationTaskStore.open();
+      _projectId ??= (await store.createFromSelection(
+              name: name,
+              source: widget.projectSource!,
+              spec: widget.spec,
+              firstOutput: widget.jpgBytes))
+          .id;
+      if (!mounted) return;
+      final id = _projectId!;
+      await Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => ApplicationTaskPage(taskId: id, store: store)));
+      if (!(await store.list()).any((task) => task.id == id)) _projectId = null;
+    } catch (e) {
+      if (mounted) showPhotoActionError(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _saveToTask() async {
     if (_saving || widget.onDelivered == null) return;
     setState(() => _saving = true);
@@ -85,7 +116,7 @@ class _ResultPageState extends State<ResultPage> {
       if (!mounted) return;
       final navigator = Navigator.of(context);
       navigator.pop();
-      navigator.pop();
+      navigator.pop(true);
     } catch (e) {
       if (mounted) showPhotoActionError(context, e);
     } finally {
@@ -293,6 +324,14 @@ class _ResultPageState extends State<ResultPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.projectSource != null)
+                    TextButton.icon(
+                        key: const Key('create-photo-set'),
+                        onPressed: _saving || report == null ? null : _project,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: Text(_projectId == null
+                            ? l.taskSaveOutput
+                            : l.studioOutputs)),
                   if (widget.onDelivered != null) ...[
                     FilledButton.icon(
                       key: const Key('save-output-to-task'),
