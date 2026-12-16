@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../models/photo_spec.dart';
 import 'edit_page.dart';
+import '../widgets/photo_input.dart';
 
 /// 拍摄页（对标行业参考）：人形轮廓实线 + 横向虚线参考 + 顶栏已选规格 +
 /// 大圆环快门 + 拍后「重拍/确认」。支持前置/后置切换。
@@ -132,14 +133,17 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   Future<void> _pickGallery() async {
-    final picked = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, imageQuality: 99);
-    if (picked == null || !mounted) return;
-    setState(() {
-      _capturedPath = picked.path;
-      _capturedMirrored = false;
-      _error = null;
-    });
+    try {
+      final picked = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, imageQuality: 99);
+      if (picked == null || !mounted) return;
+      setState(() {
+        _capturedPath = picked.path;
+        _capturedMirrored = false;
+      });
+    } catch (e) {
+      if (mounted) showPhotoActionError(context, e);
+    }
   }
 
   void _confirm() {
@@ -177,7 +181,7 @@ class _CameraPageState extends State<CameraPage> {
             children: [
               _topBar(l),
               Expanded(
-                child: _error != null
+                child: _error != null && captured == null
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
@@ -218,6 +222,7 @@ class _CameraPageState extends State<CameraPage> {
         child: Row(
           children: [
             IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               icon: const Icon(Icons.close, color: Colors.white),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -245,32 +250,42 @@ class _CameraPageState extends State<CameraPage> {
             _roundSideButton(
               icon: Icons.photo_library_outlined,
               tooltip: l.pickGalleryShort,
-              onTap: _pickGallery,
+              onTap: _capturing ? null : _pickGallery,
             ),
-            GestureDetector(
-              onTap: _capture,
-              child: Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.primary, width: 4),
-                ),
-                child: _capturing
-                    ? const Padding(
-                        padding: EdgeInsets.all(18),
-                        child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2.5),
-                      )
-                    : const SizedBox.shrink(),
+            Semantics(
+                button: true,
+                label: l.specShoot,
+                enabled: controller != null && !_capturing,
+                child: GestureDetector(
+                  onTap: controller == null || _capturing ? null : _capture,
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: controller == null
+                              ? Colors.white38
+                              : Theme.of(context).colorScheme.primary,
+                          width: 4),
+                    ),
+                    child: _capturing
+                        ? const Padding(
+                            padding: EdgeInsets.all(18),
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2.5),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                )),
+            if (_cameras.length < 2)
+              const SizedBox.square(dimension: 48)
+            else
+              _roundSideButton(
+                icon: Icons.flip_camera_ios_outlined,
+                tooltip: l.cameraSwitch,
+                onTap: controller == null || _capturing ? null : _switchCamera,
               ),
-            ),
-            _roundSideButton(
-              icon: Icons.flip_camera_ios_outlined,
-              tooltip: l.cameraSwitch,
-              onTap: controller == null ? null : _switchCamera,
-            ),
           ],
         ),
       );

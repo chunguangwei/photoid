@@ -1,3 +1,4 @@
+import '../widgets/delete_dialog.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -28,24 +29,11 @@ class _MyAlbumPageState extends State<MyAlbumPage> {
 
   Future<void> _confirmDelete(File file) async {
     final l = AppLocalizations.of(context);
-    final confirmed = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(p.basename(file.path)),
-        content: Text(l.albumDelete),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l.albumDelete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+    final confirmed = await confirmDeletion(context,
+        title: l.albumDeleteTitle,
+        message: l.albumDeleteNote,
+        action: l.albumDelete);
+    if (!confirmed || !mounted) return;
     await AlbumService.delete(file.path);
     if (!mounted) return;
     _reload();

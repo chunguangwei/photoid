@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/photo_spec.dart';
 import '../services/custom_spec_store.dart';
 import 'spec_detail_page.dart';
+import '../widgets/kb_range_dialog.dart';
 
 /// 自定义规格表单：命名/像素/文件大小/底色 → 构造 PhotoSpec 进详情页。
 class CustomSpecPage extends StatefulWidget {
@@ -114,8 +115,14 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
     final l = AppLocalizations.of(context);
     final w = _toPx(_width.text);
     final h = _toPx(_height.text);
-    final minKb = int.tryParse(_minKb.text.trim());
-    final maxKb = int.tryParse(_maxKb.text.trim());
+    final range = parseKbRange(_minKb.text, _maxKb.text);
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (range == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.kbRangeHint)));
+      return;
+    }
+    final (minKb, maxKb) = range;
     final valid = w != null &&
         h != null &&
         w >= 50 &&
@@ -125,14 +132,7 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
         // aspect（宽/高）限制在 [0.5, 2]：构图算法的扩边画布按 cropH 设计，
         // 超出该范围的极端比例会导致裁剪越界
         w / h >= 0.5 &&
-        w / h <= 2.0 &&
-        minKb != null &&
-        maxKb != null &&
-        minKb >= 5 &&
-        minKb <= 2048 &&
-        maxKb >= 5 &&
-        maxKb <= 2048 &&
-        minKb <= maxKb;
+        w / h <= 2.0;
     if (!valid) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.customInvalid)));
@@ -197,7 +197,8 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
                   Expanded(
                     child: TextField(
                       controller: _width,
-                      keyboardType: TextInputType.number,
+                      keyboardType:
+                          TextInputType.numberWithOptions(decimal: !_unitPx),
                       decoration: InputDecoration(
                         labelText: _unitPx ? l.customWidth : l.customWidthMm,
                         border: const OutlineInputBorder(),
@@ -208,7 +209,8 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
                   Expanded(
                     child: TextField(
                       controller: _height,
-                      keyboardType: TextInputType.number,
+                      keyboardType:
+                          TextInputType.numberWithOptions(decimal: !_unitPx),
                       decoration: InputDecoration(
                         labelText: _unitPx ? l.customHeight : l.customHeightMm,
                         border: const OutlineInputBorder(),
@@ -223,7 +225,8 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
                       onTap: _switchUnit,
                       borderRadius: BorderRadius.circular(8),
                       child: Padding(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 14),
                         child: Row(children: [
                           Text(_unitPx ? l.customUnitPx : l.customUnitMm,
                               style: TextStyle(
@@ -276,7 +279,10 @@ class _CustomSpecPageState extends State<CustomSpecPage> {
                 ],
               ),
               const SizedBox(height: 12),
+              Text(l.kbRangeHint, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
               DropdownButtonFormField<SpecBackground>(
+                key: ValueKey(_bg),
                 isExpanded: true,
                 initialValue: _bg,
                 decoration: InputDecoration(

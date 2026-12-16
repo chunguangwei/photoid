@@ -108,8 +108,19 @@ class PhotoFinderBridge(private val activity: Activity, messenger: BinaryMesseng
                 data.clipData?.let { clip -> for (i in 0 until minOf(clip.itemCount, 501)) uris.add(clip.getItemAt(i).uri) }
                 if (uris.isEmpty()) data.data?.let { uris.add(it) }
                 if (uris.isEmpty()) throw FinderFailure("access")
-                if (folder && uris.first().authority !in setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents")) throw FinderFailure("provider")
-                create(uris.map { Entry(it, nameOf(it), nameOf(it)) }, folder, descend, result)
+                // ACTION_OPEN_DOCUMENT_TREE returns a tree URI, not a queryable file.
+                // Only the child document URIs have display names.
+                val seeds = if (folder) {
+                    val tree = uris.first()
+                    if (tree.authority !in setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents")) throw FinderFailure("provider")
+                    listOf(Entry(tree, "", ""))
+                } else {
+                    uris.map { uri ->
+                        val name = nameOf(uri)
+                        Entry(uri, name, name)
+                    }
+                }
+                create(seeds, folder, descend, result)
             } catch (e: Exception) { fail(e, result) }
         }
         return true

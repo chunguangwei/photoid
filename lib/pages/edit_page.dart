@@ -502,7 +502,7 @@ class _EditPageState extends State<EditPage> {
                         child: Text(_spec.minFileKb == 0 &&
                                 (_spec.maxFileKb == 10240 ||
                                     _spec.maxFileKb == 0)
-                            ? l.homeChangeKb
+                            ? l.editFileSize
                             : '${_spec.minFileKb}–${_spec.maxFileKb == 0 ? "∞" : _spec.maxFileKb} KB'))
                 ]),
                 Text(l.editZoomHint, textAlign: TextAlign.center)

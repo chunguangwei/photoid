@@ -256,7 +256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeChangeBg => '换底色';
 
   @override
-  String get homeChangeKb => '改大小';
+  String get homeChangeKb => '压缩照片';
 
   @override
   String get homeMyAlbum => '我的相册';
@@ -294,7 +294,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get specUpload => '上传照片';
+  String get specUpload => '选择照片';
 
   @override
   String get specShoot => '直接拍摄';
@@ -349,6 +349,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get albumEmpty => '暂无成片，去拍一张吧';
 
   @override
+  String get albumDeleteTitle => '删除这张照片？';
+
+  @override
+  String get albumDeleteNote => '仅删除应用内的副本，系统相册中的照片会保留。';
+
+  @override
   String get albumDelete => '删除';
 
   @override
@@ -376,7 +382,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customCreate => '创建并使用';
 
   @override
-  String get customInvalid => '请填写合法数值（宽/高 50–2000，宽高比 0.5–2，KB 5–2048，且最小≤最大）';
+  String get customInvalid => '宽高需为 50–2000 像素，宽高比为 0.5–2。使用毫米时，请检查 DPI。';
+
+  @override
+  String get kbRangeHint =>
+      '留空或填 0 表示不限。最小值不超过 2048 KB，最大值不超过 10240 KB，最小值不能大于最大值。';
+
+  @override
+  String get editFileSize => '设定 KB';
 
   @override
   String get editSwitchBg => '切换底色';
@@ -487,11 +500,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAction => '预览成片';
 
   @override
-  String get processingTitle => '正在智能调整制作您的照片';
+  String get processingTitle => '正在制作照片';
 
   @override
-  String get processingDesc =>
-      '我们将使用AI人像识别技术扫描您的照片，并将它调整至最佳状态，这可能需要一些时间，请耐心等待。';
+  String get processingDesc => '在本机处理，原图不会改变。';
 
   @override
   String get processingBusy => '制作中…';
@@ -808,13 +820,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkRequirements => '照片要求';
 
   @override
-  String get checkSetRequirements => '填写照片要求';
+  String get checkSetRequirements => '选择尺寸或自定义';
 
   @override
   String get checkRun => '检查所选文件';
 
   @override
-  String get checkNoFile => '选择文件并填写要求后开始检查。';
+  String get checkNoFile => '选择照片和尺寸后即可检查。';
 
   @override
   String get checkByteNote => '检查只读取、不修改所选文件。从“文件”读取所选字节；图库或相机可能由系统提供转换副本。';
@@ -1246,6 +1258,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelDownload => '下载模型';
+
+  @override
+  String get modelKeepDownloading => '返回上一页后会继续下载，请保持应用在前台。';
 
   @override
   String get modelPause => '暂停';

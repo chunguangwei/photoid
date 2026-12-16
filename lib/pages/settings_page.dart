@@ -99,7 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
-        padding: EdgeInsets.only(bottom: widget.showAlbumEntry ? 112 : 24),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
           if (widget.showAlbumEntry)
             ListTile(

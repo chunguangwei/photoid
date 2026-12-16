@@ -54,7 +54,7 @@ void main() {
     await settleFiles(tester);
     await tester.tap(find.byIcon(Icons.delete_outline).first);
     await settleFiles(tester);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Delete task'));
     await settleFiles(tester);
     expect(((await tester.runAsync(store.list))!), isEmpty);
   });

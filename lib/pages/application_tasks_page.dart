@@ -1,3 +1,4 @@
+import '../widgets/delete_dialog.dart';
 import 'my_album_page.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
@@ -75,20 +76,8 @@ class _ApplicationTasksPageState extends State<ApplicationTasksPage> {
   Future<void> _confirmDelete(ApplicationTask t) async {
     if (_store == null) return;
     final l = AppLocalizations.of(context);
-    final confirmed = await showAdaptiveDialog<bool>(
-            context: context,
-            builder: (ctx) => AlertDialog.adaptive(
-                    title: Text(t.name),
-                    content: Text(l.taskDeleteConfirm),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: Text(l.dialogCancel)),
-                      FilledButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(l.taskDelete))
-                    ])) ??
-        false;
+    final confirmed = await confirmDeletion(context,
+        title: t.name, message: l.taskDeleteConfirm, action: l.taskDelete);
     if (!confirmed || !mounted) return;
     try {
       await _store!.delete(t.id);

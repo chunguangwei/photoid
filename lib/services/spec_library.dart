@@ -21,6 +21,16 @@ class SpecLibrary {
     return list;
   }
 
+  static bool matches(PhotoSpec spec, String query) {
+    final q = query.trim().toLowerCase();
+    final size =
+        q.replaceAll(RegExp(r'\s+'), '').replaceAll(RegExp('[×*]'), 'x');
+    return spec.name.toLowerCase().contains(q) ||
+        (spec.nameEn?.toLowerCase().contains(q) ?? false) ||
+        '${spec.pixelWidth}x${spec.pixelHeight}'.contains(size) ||
+        '${spec.pixelWidth} ${spec.pixelHeight}'.contains(q);
+  }
+
   /// 按名称关键字过滤（不区分大小写；空串返回全部）。
   static Future<List<PhotoSpec>> search(String keyword) async {
     final all = await load();

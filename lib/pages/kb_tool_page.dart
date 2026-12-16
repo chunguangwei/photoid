@@ -27,6 +27,8 @@ class _KbToolPageState extends State<KbToolPage> {
   Uint8List? _resultBytes;
   (int, int)? _resultSize;
   bool _busy = false;
+  bool _invalid = false;
+  final _saveKey = GlobalKey();
 
   @override
   void dispose() {
@@ -62,10 +64,10 @@ class _KbToolPageState extends State<KbToolPage> {
     final l = AppLocalizations.of(context);
     final path = _pickedPath;
     if (path == null || _busy) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final target = double.tryParse(_targetController.text.trim());
     if (target == null || !target.isFinite || target < 5 || target > 2048) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.kbToolInvalidKb)));
+      setState(() => _invalid = true);
       return;
     }
     setState(() {
@@ -80,6 +82,16 @@ class _KbToolPageState extends State<KbToolPage> {
       setState(() {
         _resultBytes = result.bytes;
         _resultSize = (result.width, result.height);
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _saveKey.currentContext;
+        if (target != null) {
+          Scrollable.ensureVisible(target,
+              alignment: 1,
+              duration: MediaQuery.disableAnimationsOf(target)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 250));
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -138,113 +150,121 @@ class _KbToolPageState extends State<KbToolPage> {
       child: Scaffold(
         appBar: AppBar(title: Text(l.kbToolTitle)),
         body: SafeArea(
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              if (picked == null)
-                FilledButton.icon(
-                  onPressed: _busy ? null : _pick,
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(l.kbToolPick,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                  ),
-                )
-              else ...[
-                AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.file(File(picked),
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                              child: const Center(
-                                  child: Icon(Icons.broken_image_outlined)),
-                            )),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${((_originalBytes ?? 0) / 1024).toStringAsFixed(0)}KB',
-                  style: Theme.of(context).textTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  enabled: !_busy,
-                  controller: _targetController,
-                  onChanged: (_) => setState(() {
-                    _resultBytes = null;
-                    _resultSize = null;
-                  }),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    labelText: l.kbToolTargetKb,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _compress,
-                  icon: _busy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.compress),
-                  label: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(l.kbToolCompress,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-              ],
-              if (picked != null)
-                TextButton.icon(
-                  onPressed: _busy ? null : _pick,
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(l.kbToolPick),
-                ),
-              if (result != null && size != null) ...[
-                const SizedBox(height: 24),
-                Text(
-                  l.kbToolResult(
-                    (result.lengthInBytes / 1024).toStringAsFixed(0),
-                    '${size.$1}',
-                    '${size.$2}',
-                  ),
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.memory(result, fit: BoxFit.contain),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.tonalIcon(
-                  onPressed: _busy ? null : _save,
-                  icon: const Icon(Icons.save_alt),
-                  label: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(l.kbToolSave,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-              ],
-            ],
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (picked == null)
+                    FilledButton.icon(
+                      onPressed: _busy ? null : _pick,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(l.kbToolPick,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
+                      ),
+                    )
+                  else ...[
+                    AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(File(picked),
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest,
+                                  child: const Center(
+                                      child: Icon(Icons.broken_image_outlined)),
+                                )),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${((_originalBytes ?? 0) / 1024).toStringAsFixed(0)}KB',
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      enabled: !_busy,
+                      controller: _targetController,
+                      onChanged: (_) => setState(() {
+                        _invalid = false;
+                        _resultBytes = null;
+                        _resultSize = null;
+                      }),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: l.kbToolTargetKb,
+                        helperText: '5–2048 KB',
+                        errorText: _invalid ? l.kbToolInvalidKb : null,
+                        errorMaxLines: 3,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : _compress,
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.compress),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(l.kbToolCompress,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ],
+                  if (picked != null)
+                    TextButton.icon(
+                      onPressed: _busy ? null : _pick,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(l.kbToolPick),
+                    ),
+                  if (result != null && size != null) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      l.kbToolResult(
+                        (result.lengthInBytes / 1024).toStringAsFixed(0),
+                        '${size.$1}',
+                        '${size.$2}',
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(result, fit: BoxFit.contain),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.tonalIcon(
+                      key: _saveKey,
+                      onPressed: _busy ? null : _save,
+                      icon: const Icon(Icons.save_alt),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(l.kbToolSave,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ],
+                ]),
           ),
         ),
       ),

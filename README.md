@@ -1,12 +1,12 @@
 # 智能证件照 PhotoID
 
-> **2.0.0（4058）本地开发版** · iOS 和 Android 共用新的工作室、双图对比和制作清单。详见[体验路径与验收范围](docs/studio-2.md)。已发布的 [Android 1.2.1](docs/release/1.2.1-build4057/README.md) 和 [iOS 1.2.0（56）送审记录](docs/release/1.2-build56/resubmitted-2026-12-04.md) 保持独立。
+> **[PhotoID 2 · 2.0.0（4065）预发布版](https://github.com/chunguangwei/photoid/releases/tag/v2.0.0-rc.1)** · iOS 和 Android 共用新的工作室、双图对比和制作清单。详见[体验路径与验收范围](docs/studio-2.md)。已发布的 [Android 1.2.1](docs/release/1.2.1-build4057/README.md) 和 [iOS 1.2.0（56）送审记录](docs/release/1.2-build56/resubmitted-2026-12-04.md) 保持独立。
 
 **English** | [中文](#中文)
 
 ## English
 
-Studio 2.0 is in development for iOS and Android. The shared Flutter interface adds side-by-side comparison and recent projects. Local builds are for testing only.
+PhotoID 2 is available as an Android pre-release and iOS source. The shared Flutter interface adds side-by-side comparison and recent projects. The signed APK upgrades the stable Android app in place. Export important projects before upgrading.
 
 PhotoID prepares portrait files on your device: find candidates against task requirements, choose a source manually, adjust crops and backgrounds, control JPEG size, and check the actual files. Photo processing stays local; sharing, file providers and SDK technical diagnostics follow the privacy policy.
 

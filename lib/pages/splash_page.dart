@@ -164,7 +164,7 @@ class _BackdropPainter extends CustomPainter {
 /// 品牌主体：取景角标 + 头肩剪影 + 品牌徽章，按四拍组装。
 ///
 /// 坐标沿用 1170×2532 的设计画布，绘制时整体等比缩放居中，因此任何
-/// 屏幕比例下构图一致。几何比例与 `logo/logo.svg` 一一对应。
+/// 屏幕比例下构图一致。保留原有启动动画的几何比例。
 class _BrandPainter extends CustomPainter {
   _BrandPainter({
     required this.stage,
@@ -281,7 +281,7 @@ class _BrandPainter extends CustomPainter {
 
   // ── ②③ 人像：先描边，再被扫描光带「点亮」为实体 ──
 
-  /// 头（椭圆）与肩（拱形），几何与 logo 完全一致
+  /// 头（椭圆）与肩（拱形），沿用原始构图
   static Path get _headPath => Path()
     ..addOval(Rect.fromCenter(
         center: const Offset(585, 995), width: 190, height: 202));

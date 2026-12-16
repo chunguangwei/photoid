@@ -62,6 +62,89 @@ void main() {
         isNotNull);
   });
 
+  testWidgets('default routes share the same store', (tester) async {
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async => dir.path);
+    final stores = await tester.runAsync(() =>
+        Future.wait([EmbeddingModelStore.open(), EmbeddingModelStore.open()]));
+    expect(stores!.first, same(stores.last));
+  });
+
+  testWidgets(
+      'back keeps the transfer alive and reopening observes the same progress',
+      (tester) async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final server = (await tester
+          .runAsync(() => HttpServer.bind(InternetAddress.loopbackIPv4, 0)))!;
+      final finish = Completer<void>();
+      int requests = 0;
+      await tester.runAsync(() async {
+        server.listen((req) async {
+          requests++;
+          final r = req.response
+            ..bufferOutput = false
+            ..contentLength = 3;
+          r.add([97]);
+          await r.flush();
+          await finish.future;
+          r.write('bc');
+          await r.close();
+        });
+      });
+      addTearDown(() => server.close(force: true));
+      final store = (await tester
+          .runAsync(() => EmbeddingModelStore.open(root: dir, sources: [
+                'http://127.0.0.1:${server.port}/{path}'
+              ], manifest: const [
+                EmbeddingFileSpec('model.bin', 3,
+                    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+              ])))!;
+      await tester.pumpWidget(host(Builder(
+          builder: (context) => Scaffold(
+              body: TextButton(
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => EmbeddingModelPage(store: store))),
+                  child: const Text('Open'))))));
+      Future<void> open() async {
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.tap(find.byKey(const Key('model-download')));
+      await settleFiles(tester,
+          until: find.byWidgetPredicate(
+              (w) => w is LinearProgressIndicator && w.value == 1 / 3));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(store.status, EmbeddingModelStatus.downloading);
+      await open();
+      expect(find.text('Pause'), findsOneWidget);
+      expect(
+          tester
+              .widget<LinearProgressIndicator>(
+                  find.byType(LinearProgressIndicator))
+              .value,
+          1 / 3);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      finish.complete();
+      for (int i = 0;
+          i < 200 && store.status == EmbeddingModelStatus.downloading;
+          i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      expect(store.status, EmbeddingModelStatus.ready);
+      expect(requests, 1);
+      await open();
+      expect(find.text('Delete model'), findsOneWidget);
+    }, _LoopbackHttp());
+  });
+
   testWidgets('installed size uses decimal MB consistently with download size',
       (tester) async {
     final store = await tester.runAsync(() async {

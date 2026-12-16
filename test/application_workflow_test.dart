@@ -64,6 +64,8 @@ void main() {
     final updated = (await tester.runAsync(() => store.get(t.id)))!;
     expect(updated.outputs.single.fileName, 'photo_295x413');
     expect(updated.complete, isFalse);
+    expect(find.text('Choose source photo'), findsOneWidget);
+    expect(find.text('To prepare'), findsOneWidget);
     expect(
         find.descendant(of: next, matching: find.byIcon(Icons.image_outlined)),
         findsOneWidget);
@@ -100,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Size shortcut still brings the specification list into view',
+  testWidgets('Size shortcut opens searchable sizes and applies the selection',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
@@ -116,9 +118,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(action);
     await tester.pumpAndSettle();
-    final heading = find.text('Common specifications');
-    expect(heading, findsOneWidget);
-    expect(tester.getTopLeft(heading).dy, inInclusiveRange(0, 150));
+    final search = find.byKey(const Key('spec-search'));
+    expect(search.hitTestable(), findsOneWidget);
+    await tester.tap(find.byKey(const Key('preset-two_inch')));
+    await tester.pumpAndSettle();
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('home-size')),
+            matching: find.textContaining('413 × 579')),
+        findsOneWidget);
   });
   for (final lang in ['en', 'zh']) {
     for (final dark in [false, true]) {

@@ -1,3 +1,4 @@
+import '../widgets/delete_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -350,7 +351,13 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
 
   Future<void> _delete() async {
     final l = AppLocalizations.of(context);
-    if (!await _confirm(l.taskDelete, l.taskDeleteConfirm) || !mounted) return;
+    if (!await confirmDeletion(context,
+            title: _task!.name,
+            message: l.taskDeleteConfirm,
+            action: l.taskDelete) ||
+        !mounted) {
+      return;
+    }
     await _act(() async {
       await _store!.delete(widget.taskId);
       if (mounted) Navigator.pop(context);
@@ -390,7 +397,10 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                       : l.workflowStale,
                   () => _reconfirm(o)),
             item(Icons.delete_outline, l.taskRemoveOutput, () async {
-              if (await _confirm(l.taskRemoveOutput, l.taskRemoveConfirm) &&
+              if (await confirmDeletion(context,
+                      title: o.fileName,
+                      message: l.taskRemoveConfirm,
+                      action: l.taskRemoveOutput) &&
                   mounted) {
                 await _act(() async {
                   await _store!.removeOutput(widget.taskId, o.id);
@@ -485,7 +495,7 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                                                 ? l.setPreview
                                                 : task.hasSource
                                                     ? l.taskPrepare
-                                                    : l.taskChooseSource,
+                                                    : l.taskPending,
                                             style: theme.textTheme.labelLarge
                                                 ?.copyWith(
                                                     color: theme
@@ -553,12 +563,23 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                             onPressed: () => showDialog<void>(
                                 context: context,
                                 builder: (ctx) => AlertDialog(
-                                    content: Image.file(
-                                        _store!.evidenceFile(task),
-                                        cacheWidth: 1000,
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (_, __, ___) =>
-                                            Text(l.taskActionFailed))))),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx),
+                                              child: Text(
+                                                  MaterialLocalizations.of(ctx)
+                                                      .closeButtonLabel))
+                                        ],
+                                        content: InteractiveViewer(
+                                            maxScale: 6,
+                                            child: Image.file(
+                                                _store!.evidenceFile(task),
+                                                cacheWidth: 1000,
+                                                fit: BoxFit.contain,
+                                                errorBuilder: (_, __, ___) =>
+                                                    Text(l
+                                                        .taskActionFailed)))))),
                       OutlinedButton.icon(
                           onPressed:
                               _busy ? null : () => _source(evidence: true),
@@ -604,25 +625,26 @@ class _ApplicationTaskPageState extends State<ApplicationTaskPage> {
                         Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              TextButton.icon(
-                                  onPressed: _busy ? null : () => _source(),
-                                  icon: task.hasSource
-                                      ? ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                          child: Image.file(
-                                              _store!.sourceFile(task),
-                                              width: 30,
-                                              height: 36,
-                                              cacheWidth: 96,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
-                                                  const Icon(Icons
-                                                      .image_not_supported_outlined)))
-                                      : const Icon(Icons.image_outlined),
-                                  label: Text(task.hasSource
-                                      ? l.taskReplaceSource
-                                      : l.taskChooseSource)),
+                              if (task.hasSource || task.outputs.isEmpty)
+                                TextButton.icon(
+                                    onPressed: _busy ? null : () => _source(),
+                                    icon: task.hasSource
+                                        ? ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            child: Image.file(
+                                                _store!.sourceFile(task),
+                                                width: 30,
+                                                height: 36,
+                                                cacheWidth: 96,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(Icons
+                                                        .image_not_supported_outlined)))
+                                        : const Icon(Icons.image_outlined),
+                                    label: Text(task.hasSource
+                                        ? l.taskReplaceSource
+                                        : l.taskChooseSource)),
                               TextButton.icon(
                                   key: const Key('task-photo-finder'),
                                   onPressed: _busy ? null : _findPhoto,

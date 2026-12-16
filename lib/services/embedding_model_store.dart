@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -83,7 +84,15 @@ class _DigestCapture implements Sink<Digest> {
 /// 原子 rename 发布（沿用 ApplicationTaskStore 的临时文件+rename 风格）；
 /// 任何文件失败自动换下一源，一次会话记住可用源；全部源失败抛最后一次
 /// 异常并保留进度，用户可稍后继续。执行下载来的数据，不执行下载来的代码。
-class EmbeddingModelStore {
+class EmbeddingModelStore extends ChangeNotifier {
+  // All production routes observe the same download. Injected stores stay isolated.
+  static EmbeddingModelStore? _shared;
+  EmbeddingModelProgress? _progress;
+  EmbeddingModelProgress? get progress => _progress;
+  bool _failed = false;
+  bool get downloadFailed => _failed;
+  bool get pausing => _downloading && _paused;
+
   EmbeddingModelStore._(this._root, this._manifest, this._sources);
 
   /// 文档目录下固定子目录名。
@@ -137,9 +146,17 @@ class EmbeddingModelStore {
       List<EmbeddingFileSpec>? manifest,
       List<String>? sources}) async {
     final dir = root ??
-        Directory(p.join((await getApplicationDocumentsDirectory()).path,
-            directoryName));
+        Directory(p.join(
+            (await getApplicationDocumentsDirectory()).path, directoryName));
     await dir.create(recursive: true);
+    if (root == null && manifest == null && sources == null) {
+      final shared = _shared;
+      if (shared != null && shared.directoryPath == p.absolute(dir.path)) {
+        return shared;
+      }
+      return _shared =
+          EmbeddingModelStore._(dir, defaultManifest, defaultSources);
+    }
     return EmbeddingModelStore._(
         dir, manifest ?? defaultManifest, sources ?? defaultSources);
   }
@@ -201,6 +218,22 @@ class EmbeddingModelStore {
     if (_downloading) return; // 幂等：不并行发起第二个传输
     _downloading = true;
     _paused = false;
+    _failed = false;
+    notifyListeners();
+    final clock = Stopwatch()..start();
+    void report(EmbeddingModelProgress update) {
+      final previous = _progress;
+      _progress = update;
+      onProgress?.call(update);
+      if (clock.elapsedMilliseconds >= 150 ||
+          previous?.activeFile != update.activeFile ||
+          previous?.receivedBytes == 0 ||
+          update.receivedBytes == update.totalBytes) {
+        clock.reset();
+        notifyListeners();
+      }
+    }
+
     try {
       for (final s in _manifest) {
         if (_paused) return;
@@ -208,7 +241,7 @@ class EmbeddingModelStore {
         for (final idx in _sourceOrder()) {
           if (_paused) return;
           try {
-            await _fetchFile(s, idx, onProgress);
+            await _fetchFile(s, idx, report);
             _preferredSource = idx;
             lastError = null;
             break;
@@ -219,9 +252,14 @@ class EmbeddingModelStore {
         }
         if (lastError != null) throw lastError;
       }
+    } catch (_) {
+      _failed = true;
+      rethrow;
     } finally {
       _downloading = false;
       _activeClient = null;
+      _progress = null;
+      notifyListeners();
     }
   }
 
@@ -229,6 +267,7 @@ class EmbeddingModelStore {
   Future<void> pauseDownload() async {
     if (!_downloading) return;
     _paused = true;
+    notifyListeners();
     // package:http 无 abort API：close 即中止在途请求（流报 RequestAborted）
     _activeClient?.close();
   }
@@ -244,6 +283,8 @@ class EmbeddingModelStore {
         if (part.existsSync()) await part.delete();
       }
     });
+    _failed = false;
+    notifyListeners();
   }
 
   /// 源尝试顺序：上次成功的源优先（一次会话记住可用源）。
@@ -287,8 +328,7 @@ class EmbeddingModelStore {
       final req = http.Request('GET', Uri.parse(url));
       if (base > 0) req.headers['Range'] = 'bytes=$base-';
       _activeClient = client;
-      final resp =
-          await client.send(req).timeout(const Duration(seconds: 30));
+      final resp = await client.send(req).timeout(const Duration(seconds: 30));
       if (resp.statusCode == HttpStatus.requestedRangeNotSatisfiable) {
         await resp.stream.drain<void>();
         await part.delete(); // 断点失效，下次整文件重来
@@ -309,8 +349,8 @@ class EmbeddingModelStore {
             activeFile: spec.localName,
           ));
       emit();
-      final raf = await part
-          .open(mode: append ? FileMode.append : FileMode.write);
+      final raf =
+          await part.open(mode: append ? FileMode.append : FileMode.write);
       try {
         try {
           await for (final chunk in resp.stream) {
@@ -350,8 +390,7 @@ class EmbeddingModelStore {
   /// 已下齐文件的期望字节合计（进度基准）。
   int get _completedBytes => _manifest.fold(0, (a, s) {
         final f = file(s.name);
-        return a +
-            (f.existsSync() && f.lengthSync() == s.bytes ? s.bytes : 0);
+        return a + (f.existsSync() && f.lengthSync() == s.bytes ? s.bytes : 0);
       });
 
   /// 分块 SHA-256（150MB 文件不全量入内存）。

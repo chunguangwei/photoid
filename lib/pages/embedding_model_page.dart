@@ -14,7 +14,7 @@ class EmbeddingModelPage extends StatefulWidget {
 
 class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
   EmbeddingModelStore? _store;
-  EmbeddingModelProgress? _progress;
+
   String? _error;
   bool _loading = true;
   bool _busy = false;
@@ -25,6 +25,7 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
       if (mounted &&
           widget.startOnOpen &&
           _store != null &&
+          _store!.status != EmbeddingModelStatus.downloading &&
           _store!.status != EmbeddingModelStatus.ready) {
         _download();
       }
@@ -38,7 +39,9 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
     });
     try {
       final s = widget.store ?? await EmbeddingModelStore.open();
-      if (mounted) setState(() => _store = s);
+      if (!mounted) return;
+      _store?.removeListener(_refresh);
+      _store = s..addListener(_refresh);
     } catch (_) {
       if (mounted) setState(() => _error = 'access');
     } finally {
@@ -46,38 +49,28 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
     }
   }
 
-  Future<void> _download() async {
-    final s = _store;
-    if (s == null || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await s.startDownload(onProgress: (p) {
-        if (mounted) setState(() => _progress = p);
-      });
-      if (mounted &&
-          widget.startOnOpen &&
-          s.status == EmbeddingModelStatus.ready &&
-          ModalRoute.of(context)?.isCurrent == true) {
-        Navigator.pop(context);
-      }
-    } catch (_) {
-      if (mounted) setState(() => _error = 'download');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _progress = null;
-        });
-      }
-    }
+  void _refresh() {
+    setState(() {});
   }
 
-  Future<void> _pause() async {
-    await _store?.pauseDownload();
-    if (mounted) setState(() => _busy = false);
+  Future<void> _download() async {
+    final s = _store;
+    if (s == null || _busy || s.status == EmbeddingModelStatus.downloading) {
+      return;
+    }
+    setState(() => _error = null);
+    try {
+      await s.startDownload();
+    } catch (_) {
+      // The store keeps the failure available even after leaving this page.
+      return;
+    }
+    if (mounted &&
+        widget.startOnOpen &&
+        s.status == EmbeddingModelStatus.ready &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context);
+    }
   }
 
   Future<void> _delete() async {
@@ -114,9 +107,7 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
 
   @override
   void dispose() {
-    if (_busy) {
-      _store?.pauseDownload();
-    }
+    _store?.removeListener(_refresh);
     super.dispose();
   }
 
@@ -127,7 +118,9 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
     final l = AppLocalizations.of(context);
     final s = _store;
     final status = s?.status ?? EmbeddingModelStatus.notInstalled;
-    final downloading = _busy && s?.status == EmbeddingModelStatus.downloading;
+    final downloading = status == EmbeddingModelStatus.downloading;
+    final progress = s?.progress;
+    final error = _error ?? (s?.downloadFailed == true ? 'download' : null);
     return Scaffold(
       appBar: AppBar(title: Text(l.modelTitle)),
       body: ListView(
@@ -184,23 +177,23 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
                                           .textTheme
                                           .titleMedium)),
                             ]),
-                          if (_progress != null) ...[
+                          if (progress != null) ...[
                             const SizedBox(height: 12),
                             LinearProgressIndicator(
-                                value: _progress!.totalBytes == 0
+                                value: progress.totalBytes == 0
                                     ? null
-                                    : _progress!.receivedBytes /
-                                        _progress!.totalBytes),
+                                    : progress.receivedBytes /
+                                        progress.totalBytes),
                             const SizedBox(height: 6),
-                            Text(l.modelProgress(_mb(_progress!.receivedBytes),
-                                _mb(_progress!.totalBytes))),
+                            Text(l.modelProgress(_mb(progress.receivedBytes),
+                                _mb(progress.totalBytes))),
                           ],
-                          if (_error != null) ...[
+                          if (error != null) ...[
                             const SizedBox(height: 8),
                             Semantics(
                                 liveRegion: true,
                                 child: Text(
-                                    switch (_error) {
+                                    switch (error) {
                                       'access' => l.modelAccessFailed,
                                       'delete' => l.modelDeleteFailed,
                                       _ => l.modelDownloadFailed,
@@ -215,7 +208,7 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
                           ],
                         ]))),
             const SizedBox(height: 12),
-            Text(l.modelWifiHint,
+            Text(downloading ? l.modelKeepDownloading : l.modelWifiHint,
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
             Wrap(spacing: 12, children: [
@@ -234,7 +227,7 @@ class _EmbeddingModelPageState extends State<EmbeddingModelPage> {
                     label: Text(l.modelDelete))
               else if (downloading)
                 FilledButton.icon(
-                    onPressed: _pause,
+                    onPressed: s.pausing ? null : s.pauseDownload,
                     icon: const Icon(Icons.pause),
                     label: Text(l.modelPause))
               else

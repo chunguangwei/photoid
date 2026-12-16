@@ -13,6 +13,13 @@ class PhotoSpecPickerPage extends StatefulWidget {
 }
 
 class _PhotoSpecPickerPageState extends State<PhotoSpecPickerPage> {
+  final _search = TextEditingController();
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   final _specs = SpecLibrary.load();
   String _query = '';
   Future<void> _custom() async {
@@ -35,8 +42,20 @@ class _PhotoSpecPickerPageState extends State<PhotoSpecPickerPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextField(
                   key: const Key('spec-search'),
+                  controller: _search,
+                  textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                       labelText: l.finderSizeSearch,
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .deleteButtonTooltip,
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() => _query = '');
+                              }),
                       prefixIcon: const Icon(Icons.search)),
                   onChanged: (v) =>
                       setState(() => _query = v.trim().toLowerCase()))),
@@ -60,11 +79,12 @@ class _PhotoSpecPickerPageState extends State<PhotoSpecPickerPage> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     final specs = snapshot.data!
-                        .where((s) =>
-                            '${s.name} ${s.nameEn ?? ''} ${s.pixelWidth} ${s.pixelHeight}'
-                                .toLowerCase()
-                                .contains(_query))
+                        .where((s) => SpecLibrary.matches(s, _query))
                         .toList();
+                    if (specs.isEmpty) {
+                      return SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(l.homeNoResults));}
                     return ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemCount: specs.length,

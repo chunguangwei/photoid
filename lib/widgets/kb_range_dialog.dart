@@ -3,27 +3,27 @@ import '../l10n/app_localizations.dart';
 import '../models/photo_spec.dart';
 
 Future<PhotoSpec?> chooseKbRange(BuildContext context, PhotoSpec spec) async {
-  final l = AppLocalizations.of(context);
-  final values = await showDialog<(String, String)>(
+  final range = await showDialog<(int, int)>(
     context: context,
     builder: (_) => _KbRangeDialog(spec: spec),
   );
-  if (values == null || !context.mounted) return null;
-  final (minText, maxText) = values;
-  final minKb = minText.isEmpty ? 0 : int.tryParse(minText);
-  final maxKb = maxText.isEmpty ? 0 : int.tryParse(maxText);
-  if (minKb == null ||
-      maxKb == null ||
-      minKb < 0 ||
-      maxKb < 0 ||
-      minKb > 2048 ||
-      maxKb > 10240 ||
-      (minKb > 0 && maxKb > 0 && minKb > maxKb)) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l.customInvalid)));
+  if (range == null || !context.mounted) return null;
+  return spec.copyWith(minFileKb: range.$1, maxFileKb: range.$2);
+}
+
+(int, int)? parseKbRange(String minimum, String maximum) {
+  final min = minimum.trim().isEmpty ? 0 : int.tryParse(minimum.trim());
+  final max = maximum.trim().isEmpty ? 0 : int.tryParse(maximum.trim());
+  if (min == null ||
+      max == null ||
+      min < 0 ||
+      min > 2048 ||
+      max < 0 ||
+      max > 10240 ||
+      (max > 0 && min > max)) {
     return null;
   }
-  return spec.copyWith(minFileKb: minKb, maxFileKb: maxKb);
+  return (min, max);
 }
 
 /// Own controllers until the closing route animation has actually unmounted.
@@ -35,6 +35,7 @@ class _KbRangeDialog extends StatefulWidget {
 }
 
 class _KbRangeDialogState extends State<_KbRangeDialog> {
+  bool _invalid = false;
   late final _min = TextEditingController(
       text: widget.spec.minFileKb == 0 ? '' : '${widget.spec.minFileKb}');
   late final _max = TextEditingController(
@@ -53,26 +54,34 @@ class _KbRangeDialogState extends State<_KbRangeDialog> {
     return AlertDialog(
       scrollable: true,
       title: Text(l.specKbDialogTitle),
-      content: Row(children: [
-        Expanded(
-            child: TextField(
-                controller: _min,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l.customMinKb))),
-        const SizedBox(width: 12),
-        Expanded(
-            child: TextField(
-                controller: _max,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l.customMaxKb))),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(
+            controller: _min,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: l.customMinKb)),
+        const SizedBox(height: 12),
+        TextField(
+            controller: _max,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: l.customMaxKb)),
+        const SizedBox(height: 12),
+        Text(l.kbRangeHint,
+            style: TextStyle(
+                color: _invalid ? Theme.of(context).colorScheme.error : null)),
       ]),
       actions: [
         TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l.dialogCancel)),
         FilledButton(
-            onPressed: () =>
-                Navigator.of(context).pop((_min.text.trim(), _max.text.trim())),
+            onPressed: () {
+              final range = parseKbRange(_min.text, _max.text);
+              if (range == null) {
+                setState(() => _invalid = true);
+                return;
+              }
+              Navigator.of(context).pop(range);
+            },
             child: Text(l.confirm)),
       ],
     );

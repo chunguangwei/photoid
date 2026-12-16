@@ -1,4 +1,5 @@
 import '../widgets/kb_range_dialog.dart';
+import '../widgets/photo_input.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -40,15 +41,19 @@ class SpecDetailPage extends StatefulWidget {
 class _SpecDetailPageState extends State<SpecDetailPage> {
   late PhotoSpec _spec = widget.spec;
 
-  Future<void> _upload(BuildContext context) async {
-    // imageQuality<100 才触发 image_picker 转码（Android quality=100 按字节
-    // 拷贝原文件，HEIC 会原样漏入）；99 强制转 JPG 且质量损失可忽略
-    final picked = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, imageQuality: 99);
-    if (picked == null || !context.mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => EditPage(sourcePath: picked.path, spec: _spec),
-    ));
+  Future<void> _selectPhoto(BuildContext context) async {
+    try {
+      // imageQuality<100 才触发 image_picker 转码（Android quality=100 按字节
+      // 拷贝原文件，HEIC 会原样漏入）；99 强制转 JPG 且质量损失可忽略
+      final picked = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, imageQuality: 99);
+      if (picked == null || !context.mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => EditPage(sourcePath: picked.path, spec: _spec),
+      ));
+    } catch (error) {
+      if (context.mounted) showPhotoActionError(context, error);
+    }
   }
 
   @override
@@ -166,8 +171,8 @@ class _SpecDetailPageState extends State<SpecDetailPage> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _upload(context),
-                  icon: const Icon(Icons.file_upload_outlined),
+                  onPressed: () => _selectPhoto(context),
+                  icon: const Icon(Icons.photo_library_outlined),
                   label: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(l.specUpload,

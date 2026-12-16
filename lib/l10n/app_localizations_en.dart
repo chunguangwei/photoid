@@ -306,7 +306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get specUpload => 'Upload photo';
+  String get specUpload => 'Choose photo';
 
   @override
   String get specShoot => 'Take photo';
@@ -361,6 +361,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get albumEmpty => 'No photos yet. Take one!';
 
   @override
+  String get albumDeleteTitle => 'Delete this photo?';
+
+  @override
+  String get albumDeleteNote =>
+      'Only the copy in this app will be deleted. Photos in your device library will be kept.';
+
+  @override
   String get albumDelete => 'Delete';
 
   @override
@@ -389,7 +396,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customInvalid =>
-      'Enter valid values (W/H 50–2000, aspect 0.5–2, KB 5–2048, min ≤ max)';
+      'Use 50–2000 px per side with a width-to-height ratio of 0.5–2. Check DPI for millimeters.';
+
+  @override
+  String get kbRangeHint =>
+      'Leave blank or enter 0 for no limit. Minimum up to 2048 KB, maximum up to 10240 KB. Minimum cannot exceed maximum.';
+
+  @override
+  String get editFileSize => 'Set KB';
 
   @override
   String get editSwitchBg => 'Switch background';
@@ -505,11 +519,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAction => 'Preview photo';
 
   @override
-  String get processingTitle => 'Creating your photo with AI';
+  String get processingTitle => 'Preparing your photo';
 
   @override
   String get processingDesc =>
-      'We use AI portrait recognition to scan and optimize your photo. This may take a moment, please wait.';
+      'Processing on this device. Your original stays unchanged.';
 
   @override
   String get processingBusy => 'Processing…';
@@ -850,14 +864,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkRequirements => 'Photo requirements';
 
   @override
-  String get checkSetRequirements => 'Set requirements';
+  String get checkSetRequirements => 'Choose size or customize';
 
   @override
   String get checkRun => 'Check selected file';
 
   @override
-  String get checkNoFile =>
-      'Choose a file and enter the requirements to begin.';
+  String get checkNoFile => 'Choose a photo and size to begin.';
 
   @override
   String get checkByteNote =>
@@ -1326,6 +1339,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelDownload => 'Download model';
+
+  @override
+  String get modelKeepDownloading =>
+      'You can go back while downloading. Keep the app in the foreground.';
 
   @override
   String get modelPause => 'Pause';

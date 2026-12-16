@@ -44,7 +44,6 @@ class _HomePageState extends State<HomePage> {
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        extendBody: true,
         body: IndexedStack(
           index: _tab,
           children: [
@@ -234,9 +233,7 @@ class _HomeTabState extends State<_HomeTab> {
                   final specs = searching
                       ? all
                           .where((s) =>
-                              s.name.toLowerCase().contains(query) ||
-                              (s.nameEn?.toLowerCase().contains(query) ??
-                                  false) ||
+                              SpecLibrary.matches(s, query) ||
                               Tr.of(context)
                                   .specName(s)
                                   .toLowerCase()
@@ -244,11 +241,11 @@ class _HomeTabState extends State<_HomeTab> {
                           .toList()
                       : all;
                   return ListView(
-                    padding: const EdgeInsets.only(bottom: 112),
+                    padding: const EdgeInsets.only(bottom: 12),
                     children: [
                       _brandHeader(context, l),
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                         child: Column(
                           children: [
                             if (snapshot.hasData)
@@ -265,7 +262,7 @@ class _HomeTabState extends State<_HomeTab> {
                             _applicationEntries(context, l),
                             const SizedBox(height: 16),
                             _primaryGrid(context, l),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 12),
                             if (_recent.isNotEmpty) ...[
                               Row(children: [
                                 Expanded(
@@ -322,7 +319,7 @@ class _HomeTabState extends State<_HomeTab> {
                                     MaterialPageRoute(
                                         builder: (_) => const MyAlbumPage())),
                                 trailing: const Icon(Icons.chevron_right)),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 12),
                             Card(
                                 child: ExpansionTile(
                                     controller: _library,
@@ -435,8 +432,7 @@ class _HomeTabState extends State<_HomeTab> {
   Widget _applicationEntries(BuildContext context, AppLocalizations l) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final compact = MediaQuery.textScalerOf(context).scale(16) > 20 ||
-        MediaQuery.sizeOf(context).width < 350;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
     Widget entry(bool camera) => FilledButton.tonalIcon(
         style: FilledButton.styleFrom(
             backgroundColor: theme.cardTheme.color,
@@ -445,75 +441,95 @@ class _HomeTabState extends State<_HomeTab> {
         onPressed: () => _start(camera),
         icon: Icon(camera ? Icons.photo_camera_outlined : Icons.image_outlined),
         label: Text(camera ? l.chooseCamera : l.studioManual));
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: dark
-                      ? const [Color(0xff172e4d), Color(0xff2c4165)]
-                      : const [
-                          Color(0xffe5f3ff),
-                          Color(0xffc0dcff),
-                          Color(0xffd9dcff)
-                        ])),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(l.finderTitle,
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 6),
-                    Text(l.studioFind, style: theme.textTheme.bodyLarge)
-                  ])),
-              if (!compact)
-                SizedBox(
-                    width: 139,
-                    height: 116,
-                    child: Stack(alignment: Alignment.center, children: [
-                      Positioned(left: 12, child: _print(false)),
-                      Positioned(right: 10, child: _print(true))
-                    ]))
-            ]),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-                key: const Key('home-photo-finder'),
-                onPressed: () async {
-                  await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              PhotoFinderPage(initialSpec: _selected)));
-                  if (mounted) await _loadCustomSpecs();
-                },
-                icon: const Icon(Icons.center_focus_strong),
-                label: Text(l.studioStart))
-          ])),
-      const SizedBox(height: 12),
-      if (compact) ...[
-        entry(false),
-        const SizedBox(height: 8),
-        entry(true)
-      ] else
-        Row(children: [
-          Expanded(child: entry(false)),
-          const SizedBox(width: 12),
-          Expanded(child: entry(true))
-        ])
-    ]);
+    return LayoutBuilder(builder: (context, bounds) {
+      final stackButtons = largeText || bounds.maxWidth < 280;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+            padding: EdgeInsets.all(bounds.maxWidth < 330 ? 14 : 18),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [Color(0xff172e4d), Color(0xff2c4165)]
+                        : const [
+                            Color(0xffe5f3ff),
+                            Color(0xffc0dcff),
+                            Color(0xffd9dcff)
+                          ])),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(builder: (context, card) {
+                    final vertical = largeText || card.maxWidth < 236;
+                    final width = (card.maxWidth * .42).clamp(90.0, 139.0);
+                    final photos = SizedBox(
+                        key: const Key('studio-portraits'),
+                        width: width,
+                        child: FittedBox(
+                            child: SizedBox(
+                                width: 139,
+                                height: 116,
+                                child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Positioned(
+                                          left: 12, child: _print(false)),
+                                      Positioned(right: 10, child: _print(true))
+                                    ]))));
+                    final copy = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.finderTitle,
+                              style: theme.textTheme.headlineSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 6),
+                          Text(l.studioFind, style: theme.textTheme.bodyLarge)
+                        ]);
+                    if (vertical) {
+                      return Column(
+                          children: [photos, const SizedBox(height: 8), copy]);
+                    }
+                    return Row(children: [
+                      Expanded(child: copy),
+                      const SizedBox(width: 6),
+                      photos
+                    ]);
+                  }),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                      key: const Key('home-photo-finder'),
+                      onPressed: () async {
+                        await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) =>
+                                    PhotoFinderPage(initialSpec: _selected)));
+                        if (mounted) await _loadCustomSpecs();
+                      },
+                      icon: const Icon(Icons.center_focus_strong),
+                      label: Text(l.studioStart))
+                ])),
+        const SizedBox(height: 12),
+        if (stackButtons) ...[
+          entry(false),
+          const SizedBox(height: 8),
+          entry(true)
+        ] else
+          Row(children: [
+            Expanded(child: entry(false)),
+            const SizedBox(width: 12),
+            Expanded(child: entry(true))
+          ])
+      ]);
+    });
   }
 
   Widget _primaryGrid(BuildContext context, AppLocalizations l) {
     final theme = Theme.of(context);
     final items = <(IconData, String, VoidCallback)>[
-      (Icons.straighten, l.studioSize, () => _scrollToHot(context)),
+      (Icons.straighten, l.studioSize, _chooseSize),
       (Icons.palette_outlined, l.homeChangeBg, () => _start(false)),
       (
         Icons.compress,
@@ -525,7 +541,9 @@ class _HomeTabState extends State<_HomeTab> {
         Icons.fact_check_outlined,
         l.studioCheck,
         () => Navigator.push(
-            context, MaterialPageRoute(builder: (_) => const PhotoCheckPage()))
+            context,
+            MaterialPageRoute(
+                builder: (_) => PhotoCheckPage(initialSpec: _selected)))
       )
     ];
     return LayoutBuilder(builder: (context, c) {
@@ -556,33 +574,6 @@ class _HomeTabState extends State<_HomeTab> {
       ]);
     });
   }
-
-  /// 拍证件照大卡：滚动到热门规格区（规格即拍摄入口）。
-  void _scrollToHot(BuildContext context) {
-    if (!_library.isExpanded) {
-      _library.expand();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _scrollToHot(context);
-      });
-      return;
-    }
-    if (_query.isNotEmpty) {
-      _searchCtrl.clear();
-      setState(() => _query = '');
-      FocusManager.instance.primaryFocus?.unfocus();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _scrollToHot(context);
-      });
-      return;
-    }
-    Scrollable.ensureVisible(
-      _hotHeaderKey.currentContext ?? context,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-  }
-
-  final GlobalKey _hotHeaderKey = GlobalKey();
 
   /// 次级小工具：自定义规格（保持精简，只放真实存在的功能）。
   Widget _secondaryTools(BuildContext context, AppLocalizations l) => Card(
@@ -683,7 +674,6 @@ class _HomeTabState extends State<_HomeTab> {
   }
 
   Widget _hotHeader(AppLocalizations l) => Padding(
-        key: _hotHeaderKey,
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(
           children: [

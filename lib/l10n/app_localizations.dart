@@ -623,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @specUpload.
   ///
   /// In en, this message translates to:
-  /// **'Upload photo'**
+  /// **'Choose photo'**
   String get specUpload;
 
   /// No description provided for @specShoot.
@@ -722,6 +722,18 @@ abstract class AppLocalizations {
   /// **'No photos yet. Take one!'**
   String get albumEmpty;
 
+  /// No description provided for @albumDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this photo?'**
+  String get albumDeleteTitle;
+
+  /// No description provided for @albumDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the copy in this app will be deleted. Photos in your device library will be kept.'**
+  String get albumDeleteNote;
+
   /// No description provided for @albumDelete.
   ///
   /// In en, this message translates to:
@@ -779,8 +791,20 @@ abstract class AppLocalizations {
   /// No description provided for @customInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter valid values (W/H 50–2000, aspect 0.5–2, KB 5–2048, min ≤ max)'**
+  /// **'Use 50–2000 px per side with a width-to-height ratio of 0.5–2. Check DPI for millimeters.'**
   String get customInvalid;
+
+  /// No description provided for @kbRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank or enter 0 for no limit. Minimum up to 2048 KB, maximum up to 10240 KB. Minimum cannot exceed maximum.'**
+  String get kbRangeHint;
+
+  /// No description provided for @editFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Set KB'**
+  String get editFileSize;
 
   /// No description provided for @editSwitchBg.
   ///
@@ -989,13 +1013,13 @@ abstract class AppLocalizations {
   /// No description provided for @processingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Creating your photo with AI'**
+  /// **'Preparing your photo'**
   String get processingTitle;
 
   /// No description provided for @processingDesc.
   ///
   /// In en, this message translates to:
-  /// **'We use AI portrait recognition to scan and optimize your photo. This may take a moment, please wait.'**
+  /// **'Processing on this device. Your original stays unchanged.'**
   String get processingDesc;
 
   /// No description provided for @processingBusy.
@@ -1601,7 +1625,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkSetRequirements.
   ///
   /// In en, this message translates to:
-  /// **'Set requirements'**
+  /// **'Choose size or customize'**
   String get checkSetRequirements;
 
   /// No description provided for @checkRun.
@@ -1613,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkNoFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose a file and enter the requirements to begin.'**
+  /// **'Choose a photo and size to begin.'**
   String get checkNoFile;
 
   /// No description provided for @checkByteNote.
@@ -2467,6 +2491,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download model'**
   String get modelDownload;
+
+  /// No description provided for @modelKeepDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go back while downloading. Keep the app in the foreground.'**
+  String get modelKeepDownloading;
 
   /// No description provided for @modelPause.
   ///

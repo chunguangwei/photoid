@@ -66,7 +66,16 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
   final ValueNotifier<int> _rankDone = ValueNotifier<int>(0);
   bool _rankCancel = false;
   EmbeddingSession? _embed;
+  EmbeddingModelStore? _modelStore;
   EmbeddingModelStatus? _modelStatus;
+
+  void _syncModel() {
+    final status = _modelStore?.status;
+    if (mounted && status != _modelStatus) {
+      setState(() => _modelStatus = status);
+    }
+  }
+
   bool _openingModel = false;
   bool get _draft => widget.taskId == null;
   PhotoSpec? get _spec =>
@@ -125,7 +134,12 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
   Future<void> _checkModel() async {
     try {
       final store = widget.embeddingStore ?? await EmbeddingModelStore.open();
-      if (mounted) setState(() => _modelStatus = store.status);
+      if (!mounted) return;
+      if (!identical(store, _modelStore)) {
+        _modelStore?.removeListener(_syncModel);
+        _modelStore = store..addListener(_syncModel);
+      }
+      _syncModel();
     } catch (_) {
       if (mounted) setState(() => _modelStatus = null);
     }
@@ -165,49 +179,52 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
     if (_modelStatus != EmbeddingModelStatus.ready) {
       if (!mounted) return;
       final l = AppLocalizations.of(context);
-      final go = await showAdaptiveDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog.adaptive(
-                      title: Text(l.enhancedEnableTitle),
-                      content: Text([
-                        if (_modelStatus == EmbeddingModelStatus.corrupt)
-                          l.modelStatusCorrupt,
-                        l.enhancedEnableBody,
-                        l.modelWifiHint
-                      ].join('\n')),
-                      actions: [
-                        if (Theme.of(ctx).platform == TargetPlatform.iOS) ...[
-                          CupertinoDialogAction(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(l.dialogCancel)),
-                          CupertinoDialogAction(
-                              key: const Key('enhanced-download'),
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(
-                                  _modelStatus == EmbeddingModelStatus.partial
+      final inProgress = _modelStatus == EmbeddingModelStatus.downloading;
+      final go = inProgress ||
+          (await showAdaptiveDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog.adaptive(
+                          title: Text(l.enhancedEnableTitle),
+                          content: Text([
+                            if (_modelStatus == EmbeddingModelStatus.corrupt)
+                              l.modelStatusCorrupt,
+                            l.enhancedEnableBody,
+                            l.modelWifiHint
+                          ].join('\n')),
+                          actions: [
+                            if (Theme.of(ctx).platform ==
+                                TargetPlatform.iOS) ...[
+                              CupertinoDialogAction(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: Text(l.dialogCancel)),
+                              CupertinoDialogAction(
+                                  key: const Key('enhanced-download'),
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: Text(_modelStatus ==
+                                          EmbeddingModelStatus.partial
                                       ? l.modelResume
                                       : l.modelDownload))
-                        ] else ...[
-                          TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(l.dialogCancel)),
-                          FilledButton(
-                              key: const Key('enhanced-download'),
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(
-                                  _modelStatus == EmbeddingModelStatus.partial
+                            ] else ...[
+                              TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: Text(l.dialogCancel)),
+                              FilledButton(
+                                  key: const Key('enhanced-download'),
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: Text(_modelStatus ==
+                                          EmbeddingModelStatus.partial
                                       ? l.modelResume
                                       : l.modelDownload))
-                        ],
-                      ])) ??
-          false;
+                            ],
+                          ])) ??
+              false);
       if (!go) return;
       if (!mounted) return;
       await Navigator.push(
           context,
           MaterialPageRoute(
               builder: (_) => EmbeddingModelPage(
-                  store: widget.embeddingStore, startOnOpen: true)));
+                  store: _modelStore, startOnOpen: !inProgress)));
       if (!mounted) return;
       await _checkModel();
       if (_modelStatus != EmbeddingModelStatus.ready) return;
@@ -295,6 +312,7 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _modelStore?.removeListener(_syncModel);
     _resumed?.complete();
     _session?.removeListener(_refresh);
     _session?.dispose();
@@ -899,10 +917,16 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                                                 onPressed: _busy
                                                     ? null
                                                     : _toggleEnhanced,
-                                                icon: const Icon(
-                                                    Icons.download_outlined),
-                                                label: Text(
-                                                    '${_modelStatus == EmbeddingModelStatus.partial ? l.modelResume : l.modelDownload} · ${l.modelSizeApprox}'))
+                                                icon: Icon(_modelStatus ==
+                                                        EmbeddingModelStatus
+                                                            .downloading
+                                                    ? Icons.downloading
+                                                    : Icons.download_outlined),
+                                                label: Text(_modelStatus ==
+                                                        EmbeddingModelStatus
+                                                            .downloading
+                                                    ? l.modelStatusDownloading
+                                                    : '${_modelStatus == EmbeddingModelStatus.partial ? l.modelResume : l.modelDownload} · ${l.modelSizeApprox}'))
                                           ]))),
                             if (_draft && all.isEmpty)
                               TextButton.icon(
@@ -966,7 +990,9 @@ class _PhotoFinderPageState extends State<PhotoFinderPage>
                               const SizedBox(height: 8),
                               Text(_processing
                                   ? l.finderPreparingSource
-                                  : '${l.finderAnalyzing} ${s?.processed ?? 0}/${s?.total ?? 0}'),
+                                  : s?.running == true && s!.total > 0
+                                      ? '${l.finderAnalyzing} ${s.processed}/${s.total}'
+                                      : l.finderAnalyzing),
                               if (s?.running == true)
                                 TextButton(
                                     onPressed: s!.stop,

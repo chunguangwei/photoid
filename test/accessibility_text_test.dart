@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +34,56 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final lang in ['zh', 'en']) {
+      testWidgets(
+          'studio photos stay visible across folding and text changes ($platform, $lang)',
+          (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          tester.view.physicalSize = const Size(346, 781);
+          await tester.pumpWidget(host(const HomePage(), lang: lang));
+          for (final size in [
+            const Size(346, 781),
+            const Size(768, 810),
+            const Size(320, 640),
+            const Size(349, 760),
+            const Size(350, 760),
+            const Size(280, 680),
+            const Size(346, 781)
+          ]) {
+            tester.view.physicalSize = size;
+            for (final scale in [1.0, 1.3, 2.0]) {
+              tester.platformDispatcher.textScaleFactorTestValue = scale;
+              await tester.pumpAndSettle();
+              final photos = find.byKey(const Key('studio-portraits'));
+              final start = find.byKey(const Key('home-photo-finder'));
+              expect(photos, findsOneWidget);
+              expect(find.descendant(of: photos, matching: find.byType(Image)),
+                  findsNWidgets(2));
+              final rect = tester.getRect(photos);
+              expect(rect.left, greaterThanOrEqualTo(0));
+              expect(rect.right, lessThanOrEqualTo(size.width));
+              expect(
+                  rect.bottom, lessThanOrEqualTo(tester.getTopLeft(start).dy));
+              if (scale == 1) {
+                expect(rect.top, greaterThanOrEqualTo(0));
+                expect(rect.bottom,
+                    lessThan(tester.getTopLeft(find.byType(NavigationBar)).dy));
+              }
+              expect(tester.takeException(), isNull, reason: '$size at $scale');
+            }
+          }
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+  }
 
   for (final lang in ['en', 'zh']) {
     testWidgets(
