@@ -64,7 +64,8 @@ class UpdateService {
         final req = http.Request('GET', Uri.parse(candidate));
         req.headers['Range'] = 'bytes=0-0';
         final resp = await req.send().timeout(const Duration(seconds: 4));
-        await resp.stream.drain();
+        // Servers may ignore Range and send the full APK. Stop after the probe.
+        await resp.stream.listen(null, onError: (Object _) {}).cancel();
         if (resp.statusCode == 200 || resp.statusCode == 206) return candidate;
       } catch (_) {}
     }

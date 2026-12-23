@@ -1,20 +1,20 @@
-# 智能证件照 PhotoID
+# PortraitSet · 人像集
 
-> **[PhotoID 2 · 2.0.0（4065）预发布版](https://github.com/chunguangwei/photoid/releases/tag/v2.0.0-rc.1)** · iOS 和 Android 共用新的工作室、双图对比和制作清单。详见[体验路径与验收范围](docs/studio-2.md)。已发布的 [Android 1.2.1](docs/release/1.2.1-build4057/README.md) 和 [iOS 1.2.0（56）送审记录](docs/release/1.2-build56/resubmitted-2026-12-04.md) 保持独立。
+[Android 2.0.0 正式版](https://github.com/chunguangwei/photoid/releases/tag/v2.0.0) · [操作指南](docs/studio-2.md) · [隐私政策](docs/privacy-policy.md) · [iOS 申报说明](docs/appstore.md)
 
 **English** | [中文](#中文)
 
 ## English
 
-PhotoID 2 is available as an Android pre-release and iOS source. The shared Flutter interface adds side-by-side comparison and recent projects. The signed APK upgrades the stable Android app in place. Export important projects before upgrading.
+PortraitSet 2.0.0 (4067) supports side-by-side portrait comparison and up to five outputs per project. Android keeps the original package and signing identity. Back up important projects before upgrading. The iOS build has a new identifier and cannot read the previous test app’s private data.
 
-PhotoID prepares portrait files on your device: find candidates against task requirements, choose a source manually, adjust crops and backgrounds, control JPEG size, and check the actual files. Photo processing stays local; sharing, file providers and SDK technical diagnostics follow the privacy policy.
+PortraitSet prepares portrait files on your device: find candidates against task requirements, choose a source manually, adjust crops and backgrounds, control JPEG size, and check the actual files. Photo processing stays local; sharing, file providers and SDK technical diagnostics follow the privacy policy.
 
 ### Features
 
 The [local photo finder](docs/photo-finder.md) supports common or custom sizes, batches of library photos and local folders, face/crop-resolution references, and optional on-device semantic ranking. **Manual Files, Photos and camera selection remain available.** The original skippable brand intro is preserved.
 
-Android 1.2.1 (4057) includes the latest fixes; see [release verification](docs/release/1.2.1-build4057/README.md). The [application tasks and file delivery](docs/release/1.1-build49/README.md) workflow remains available: saved requirements, read-only file checks, multiple outputs and ZIP delivery. iOS App Store approval is still pending resolution of the existing 4.3 rejection; the current iPhone build is 1.2.0 (56).
+The Android release is independent of iOS App Review. See [Android 1.2.1 verification](docs/release/1.2.1-build4057/README.md) for the previous baseline.
 
 
 Version 1.0.0 adds a custom-requirements workspace, accessible glass navigation, original JPEG + JSON file checks export, and reliability fixes. [Download Android](https://github.com/chunguangwei/photoid/releases/latest) · [Review and release preparation](docs/release/1.0-build48/README.md).
@@ -94,13 +94,13 @@ Compliance results are advisory only. The final acceptance of an ID photo is alw
 
 ## 中文
 
-PhotoID 是一款**纯端侧**的 AI 证件照制作应用。支持拍摄或从相册导入照片，自动完成智能抠图换底、基于人脸检测的自动构图裁剪、合规检测，并以自定义文件名保存（默认自动生成）——**全部在本地处理，照片不会上传到任何服务器**。
+人像集支持按规格对比原图、手动选图或拍照、抠图换底、裁剪、文件大小控制和一次制作最多五份成片。照片在本机处理。可选模型下载、更新检查及 SDK 技术诊断见隐私政策。
 
 ### 功能特性
 
 [按尺寸本机找照片](docs/photo-finder.md)支持常用或自定义尺寸、相册批量照片和文件夹导入，提供人脸及裁切分辨率参考，以及可选的端侧语义排序。**保留人工“文件”、图库和拍照入口，以及原有冷启动动画。**
 
-Android 1.2.1（4057）包含本轮修复，修复与验证结果见[版本记录](docs/release/1.2.1-build4057/README.md)。原有[报名任务与文件交付](docs/release/1.1-build49/README.md)保留：已有文件检查、规格记录、多份成片和 ZIP 导出。iOS 原 1.2.0（55）的 4.3 拒绝仍待解决，iPhone 已安装 1.2.0（56），尚未重新送审。
+Android 2.0.0 沿用原安装包标识和签名。iOS 使用独立标识，不会自动迁移旧测试应用的数据。GitHub 发版不代表 Apple 已批准上架。
 
 
 v1.0.0 新增自定义规格工作台、玻璃导航、JPEG + JSON 文件交付及稳定性修复。[下载 Android](https://github.com/chunguangwei/photoid/releases/latest) · [送审与发布准备](docs/release/1.0-build48/README.md)。

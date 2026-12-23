@@ -384,7 +384,7 @@ class _HomeTabState extends State<_HomeTab> {
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
       child: Row(children: [
         Expanded(
-            child: Text('PhotoID Studio',
+            child: Text(l.appTitle,
                 style: Theme.of(context).textTheme.headlineMedium)),
         IconButton.filledTonal(
             tooltip: l.homeSearchHint,

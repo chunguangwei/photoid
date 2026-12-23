@@ -75,6 +75,8 @@ class _SplashPageState extends State<SplashPage>
                               RepaintBoundary(
                                   child: CustomPaint(
                                       painter: _BrandPainter(
+                                          title: AppLocalizations.of(context)
+                                              .appTitle,
                                           stage: _stage,
                                           ambient: _stage,
                                           progress: _stage))),
@@ -167,11 +169,13 @@ class _BackdropPainter extends CustomPainter {
 /// 屏幕比例下构图一致。保留原有启动动画的几何比例。
 class _BrandPainter extends CustomPainter {
   _BrandPainter({
+    required this.title,
     required this.stage,
     required this.ambient,
     required this.progress,
   }) : super(repaint: Listenable.merge([stage, ambient, progress]));
 
+  final String title;
   final Animation<double> stage;
   final Animation<double> ambient;
   final Animation<double> progress;
@@ -474,7 +478,7 @@ class _BrandPainter extends CustomPainter {
     if (t <= 0) return;
     final tp = TextPainter(
       text: TextSpan(
-        text: 'PhotoID',
+        text: title,
         style: TextStyle(
           fontSize: 82,
           fontWeight: FontWeight.w600,
@@ -509,5 +513,5 @@ class _BrandPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BrandPainter old) => false;
+  bool shouldRepaint(_BrandPainter old) => old.title != title;
 }

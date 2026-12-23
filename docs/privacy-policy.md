@@ -6,8 +6,8 @@ permalink: /privacy-policy
 
 # Privacy Policy / 隐私政策
 
-**Effective date / 生效日期：2026-11-10**
-**App: PhotoID Studio（智能证件照）**
+**Effective date / 生效日期：2026-12-23**
+**PortraitSet（人像集） · PhotoID Studio（智能证件照）**
 
 ---
 
@@ -15,14 +15,14 @@ permalink: /privacy-policy
 
 ### Summary
 
-PhotoID processes everything **on your device**. We do not collect, transmit,
+PortraitSet and PhotoID Studio process photos **on your device**. We do not collect, transmit,
 or store your photos on our servers. We have no account system or advertising SDK.
 The third-party ML Kit SDK can send diagnostic and usage metrics to Google,
 as explained below.
 
 ### What we access, and why
 
-| Permission | Why | Leaves your device? |
+| Permission | Why | Uploaded for photo processing? |
 |---|---|---|
 | Camera | To take your ID photo in the app | No |
 | Photo Library (read) | To let you pick an existing photo | No |
@@ -87,19 +87,19 @@ Questions: **chunguangwee@gmail.com**
 
 ### 概要
 
-PhotoID 的全部处理都在**你的设备本地**完成。我们不会把你的照片或个人信息
+人像集与 PhotoID Studio 的照片处理都在**你的设备本地**完成。我们不会把你的照片或个人信息
 上传或存储到我们运营的服务器。App 没有账号体系或广告 SDK。
 第三方 ML Kit SDK 可向 Google 发送技术诊断与使用指标，详见下文。
 
 ### 我们申请的权限及用途
 
-| 权限 | 用途 | 是否离开设备 |
+| 权限 | 用途 | 是否上传作照片处理 |
 |---|---|---|
 | 相机 | 在 App 内拍摄证件照 | 否 |
 | 相册（读取） | 从相册选择已有照片 | 否 |
 | 相册（写入） | 保存制作完成的证件照 | 否 |
 
-人脸检测与抠图均由 App 内置的端侧模型在本地完成，你的照片**不会被上传**。
+人脸检测与抠图均由 App 内置的端侧模型在本地完成，不会为处理而上传照片。
 
 ### 我们收集的数据
 
@@ -174,7 +174,7 @@ File providers may retrieve files you explicitly select. Folder scanning skips u
 
 File names, relative paths, face boxes and candidate results stay within the active session. Private thumbnails use a 100 MB limit and are deleted when clearing, changing scope or leaving. After abnormal termination, stale native caches older than 24 hours are removed at the next initialization. Stopping a scan keeps completed results until you clear or leave; backgrounding stops further scanning. One in-flight operation can finish but its late result is ignored.
 
-Only a photo you explicitly adopt is saved as a task source copy. The original is not modified, renamed, moved or deleted. Adoption rechecks original bytes and the task's requirements/source revision. Shared ZIP files exclude the scan listing, unselected photos and face analysis. App-owned public sample variants are demonstration assets, not user photos. Task copies, backups and explicit exports follow the existing storage rules above.
+Only a photo you explicitly adopt is saved as a task source copy. The original is not modified, renamed, moved or deleted. Adoption rechecks original bytes and the task's requirements/source revision. Shared ZIP files exclude the scan listing, unselected photos and face analysis. Task copies, backups and explicit exports follow the existing storage rules above.
 
 可选的找照片功能仅访问你明确选择的目录或文件，子目录需主动勾选。通过本机人脸检测、像素和画质参考寻找任务候选，不识别身份、不生成身份向量、不索引整个相册、不持久保存目录书签、不申请所有文件访问。人工文件、图库、拍照入口保留。
 
@@ -182,11 +182,19 @@ Only a photo you explicitly adopt is saved as a task source copy. The original i
 
 文件名、相对路径、人脸框和候选结果限于本次会话。私有缩略图缓存上限 100 MB，清除、切换范围或离开页面时删除；异常退出残留在下次初始化时清理超过 24 小时的原生缓存。停止保留已完成结果，清除或退出后结束访问；进入后台停止后续扫描，单次在途计算可能完成但旧返回被忽略。
 
-只有你明确采用的照片会作为任务原图副本保存，不更改、重命名、移动或删除外部原文件。采用前复核文件字节及任务要求/原图版本。ZIP 不包含扫描清单、未选照片或人脸分析。公共示例变体属于演示素材，并非用户私人照片；任务副本、备份及主动导出仍按上文规则管理。
+只有你明确采用的照片会作为任务原图副本保存，不更改、重命名、移动或删除外部原文件。采用前复核文件字节及任务要求/原图版本。ZIP 不包含扫描清单、未选照片或人脸分析。任务副本、备份及主动导出仍按上文规则管理。
 
 
-### Simplified selection / 简版选图（build51）
+## Access, retention and downloads / 权限、保留和下载
 
-The finder opens without creating a task. Choosing a specification, inspecting a batch or canceling does not create a preparation record. Explicitly adopting a photo saves an app-owned source copy and requirement. System multi-photo selection grants access only to selected items; iOS retains provider handles and reads one bounded representation at a time. Providers may download explicitly selected content. Canceling replacement selection keeps the prior active batch; clearing or leaving releases its session. Example creation entries have been removed; existing records are not automatically deleted.
+On iOS the swipe picker can display thumbnails within the photo access you grant, including limited access. You can adjust that scope in Settings. The system or a cloud provider may fetch thumbnails or selected files. Only the chosen batch is analyzed. Camera and library permissions can be revoked in system settings. Manual selection remains available subject to system permissions.
 
-找照片入口不先建任务。选规格、查看照片或取消不会新建制作记录，明确采用后才保存应用内原图副本与要求。系统相册多选只授权所选项目；iOS 保留提供方句柄、逐张有界读取，不预先复制整批原图。提供方可能下载明确选中的内容。取消换批次保留原有会话，清除或退出结束访问。示例创建入口已移除，不自动删除已有记录。
+iOS 滑选界面会展示你授权范围内的缩略图，支持有限照片访问。系统或云端提供方可能下载缩略图和所选文件。应用仅分析你选中的批次。你可在系统设置中更改相机和照片权限，或使用系统允许的手动选片方式。
+
+Face count, bounding boxes, estimated pose and crop quality help compare and frame portraits. We do not use them to recognize identities, share face geometry with others or train models. Candidate measurements are discarded when the session is cleared or closed. Photos you keep may include identifiable faces. Delete projects and private album copies separately. Shared files and system backups are controlled by their recipients and providers.
+
+应用利用人脸数量、位置、角度和裁剪质量辅助对比与构图，不用于身份识别、模型训练或向第三方共享人脸几何数据。清空或退出选片会话即丢弃候选分析结果。你保留的原图和成片可能包含可识别的人脸。请分别删除制作清单和应用相册副本。外部接收方和系统备份中的副本由对应服务管理。
+
+When an optional model is requested, ModelScope, Hugging Face or hf-mirror.com may receive network details such as IP address, request time and file path. The download can continue while navigating in the app. Android checks GitHub Releases. If a requested APK is unavailable directly, the app may contact gh-proxy.com or ghfast.top. Android asks for installation permission to update the app. Those requests do not include photos, query text or analysis results. Providers apply their own retention policies. See [ML Kit for Android](https://developers.google.com/ml-kit/android-data-disclosure) and [ML Kit for iOS](https://developers.google.com/ml-kit/ios-data-disclosure).
+
+确认下载可选模型后，ModelScope、Hugging Face 或 hf-mirror.com 可收到 IP 地址、请求时间和文件路径等网络信息。切换应用内页面后下载可继续。Android 会检查 GitHub Releases，用户选择更新且安装包直连失败时可能使用 gh-proxy.com 或 ghfast.top。安装更新需系统安装授权。上述请求不含照片、查询文字或检测结果。服务商按各自政策保留网络记录。详见 [Android 数据披露](https://developers.google.com/ml-kit/android-data-disclosure) 和 [iOS 数据披露](https://developers.google.com/ml-kit/ios-data-disclosure)。
